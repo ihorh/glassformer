@@ -49,7 +49,7 @@ max-doc-length = 80 # comments and docstrings; code keeps line-length
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["INP001", "S101"]
+"tests/*" = ["ANN201", "INP001", "S101"]
 
 [tool.pyright]
 typeCheckingMode = "strict"
@@ -58,6 +58,7 @@ venv = ".venv"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+log_format="%(levelname)s [%(filename)s]: %(message)s"
 
 [tool.rumdl]
 line-length = 80
