@@ -1,0 +1,12 @@
+stages:
+  train:
+    matrix:
+      cfg: [reversal] # later add: induction-2l, induction-1l, modadd, modadd-nowd
+    cmd: uv run glassformer train config/${item.cfg}.toml
+    params:
+      - config/${item.cfg}.toml:
+    deps:
+      - src/glassformer
+    outs:
+      - runs/${item.cfg}:
+          cache: false

@@ -1,0 +1,18 @@
+schema: '2.0'
+stages:
+  train@reversal:
+    cmd: uv run glassformer train config/reversal.toml
+    deps:
+    - path: src/glassformer
+      hash: md5
+      md5: aa9e34336849c3770af2c07d21f62119.dir
+      size: 1940
+      nfiles: 3
+    params:
+      config/reversal.toml:
+        asdf: qwer
+    outs:
+    - path: runs/reversal
+      hash: md5
+      md5: 38245200ffb847732f16a75602ad67c7
+      size: 4

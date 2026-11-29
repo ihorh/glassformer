@@ -27,6 +27,9 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = ["dvc>=3.67.1", "pyright==1.1.414", "pytest>=9.1.1"]
 
+[project.scripts]
+glassformer = "glassformer.main:main"
+
 [tool.ruff]
 line-length = 120
 
