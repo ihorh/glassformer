@@ -878,28 +878,30 @@ name = "glassformer"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "dvc" },
     { name = "numpy" },
+    { name = "pydantic-settings" },
     { name = "torch", version = "2.15.0", source = { registry = "https://pypi.org/simple" }, marker = "sys_platform != 'linux'" },
     { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'linux'" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "dvc" },
     { name = "pyright" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "dvc", specifier = ">=3.67.1" },
     { name = "numpy", specifier = ">=2.5.5" },
+    { name = "pydantic-settings", specifier = ">=2.16.3" },
     { name = "torch", marker = "sys_platform != 'linux'", specifier = ">=2.15.0" },
     { name = "torch", marker = "sys_platform == 'linux'", specifier = ">=2.15.0", index = "https://download.pytorch.org/whl/cpu" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "dvc", specifier = ">=3.67.1" },
     { name = "pyright", specifier = "==1.1.414" },
     { name = "pytest", specifier = ">=9.1.1" },
 ]
