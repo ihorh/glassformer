@@ -12,7 +12,7 @@ log = logging.getLogger(__name__)
 MANUAL_SEED: Final = 42
 VOCAB_SIZE: Final = 15
 SEQ_LEN: Final = 10
-BATCH_SIZE: Final = 1
+BATCH_SIZE: Final = 3
 
 
 @pytest.fixture(autouse=True)
