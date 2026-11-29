@@ -130,10 +130,16 @@ def test_model_params(transformer: Transformer):
 
     file = StringIO()
     total = 0
+    layers = 0
     for name, param in transformer.named_parameters():
         if param.requires_grad:
             print(f"{name}: {param.numel():,}", file=file)
             total += param.numel()
+        layers += 1
 
     log.info("model params:\n%s", file.getvalue())
     log.info("model params total: %s", f"{total:,}")
+    log.info("model layers total: %d", layers)
+
+    assert total <= 70_000  # noqa: PLR2004
+    assert layers == 16  # noqa: PLR2004
