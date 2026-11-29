@@ -6,7 +6,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"
-dependencies = ["numpy>=2.5.5", "torch>=2.15.0"]
+dependencies = ["dvc>=3.67.1", "numpy>=2.5.5", "torch>=2.15.0"]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
