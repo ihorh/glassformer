@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0
+      - run: uv sync --locked
+      - run: uvx ruff check
+      - run: uvx ruff format --check
+      - run: uvx rumdl check .
+      - name: Wrap plain text at 80 columns
+        run: >-
+          git ls-files -z '*.txt' LICENSE
+          | xargs -0 -r awk 'length > 80 { print FILENAME ":" FNR; bad = 1 }
+          END { exit bad }'
+      - run: uv run pyright
+      - run: uv run pytest

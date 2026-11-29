@@ -1,0 +1,14 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.rumdl_cache/
+
+# build
+build/
+dist/
+
+# os
+.DS_Store

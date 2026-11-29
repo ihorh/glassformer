@@ -1,0 +1,36 @@
+# glassformer
+
+glassformer will be a small decoder-only transformer in plain PyTorch, small
+enough to train on a laptop CPU in minutes. It learns three synthetic tasks:
+reversing a sequence, continuing a repeated sequence by copying from earlier in
+the input, and adding numbers modulo a prime. For each task, the way the model
+should solve it is known in advance, as an anti-diagonal attention map is for
+reversal. Tests can then check that solution in the weights, not only in the
+loss.
+
+No model code exists yet.
+
+## Development
+
+You need [uv](https://docs.astral.sh/uv/). It installs the Python version
+pinned in `.python-version` when you sync.
+
+```sh
+uv sync
+uv run pytest
+uv run pyright
+uvx ruff check
+uvx ruff format --check
+uvx rumdl check .
+```
+
+Ruff and rumdl run through `uvx`, so neither is a project dependency.
+
+Prose wraps at 80 columns: Markdown, plain text, comments, and docstrings.
+Code wraps at 120. Ruff checks comments and docstrings, and rumdl checks
+Markdown. CI runs these checks on every push to `main` and on every pull
+request, and also checks the width of `LICENSE` and any `.txt` file.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
