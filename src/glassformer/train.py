@@ -16,13 +16,10 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-def train(
-    model_config: ModelTrainConfig,
-    out_dir: Path,
-) -> None:
-    task_params = model_config.task_params
-    model_params = model_config.model_params
-    train_params = model_config.train_params
+def train(config: ModelTrainConfig, out_dir: Path) -> None:
+    task_params = config.task_params
+    model_params = config.model_params
+    train_params = config.train_params
     reversal.check_params(task_params)
 
     batch_size = train_params.batch_size

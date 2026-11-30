@@ -23,10 +23,10 @@ class TrainCmd(BaseSettings):
     params_file: CliPositionalArg[str]
 
     def cli_cmd(self) -> None:
-        model_config = ModelTrainConfig.model_validate_toml(Path(self.params_file).read_text())
+        config = ModelTrainConfig.model_validate_toml(Path(self.params_file).read_text())
         OUT.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(self.params_file, OUT / "config.toml")
-        train(model_config, OUT)
+        train(config, OUT)
 
 
 class GlassFormerApp(BaseSettings):

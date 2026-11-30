@@ -10,7 +10,7 @@ token at every position, and those scores are the logits.
 
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 import torch
 from torch import Tensor, nn
@@ -64,7 +64,7 @@ class Attention(nn.Module):
 
     causal_mask: Tensor
 
-    def __init__(self, task_params: TaskParams, model_params: ModelParams) -> None:
+    def __init__(self, seq_len: int, model_params: ModelParams) -> None:
         super().__init__()
         if model_params.d_model % model_params.n_heads != 0:
             msg = f"n_heads ({model_params.n_heads}) must divide d_model ({model_params.d_model})"
@@ -75,7 +75,7 @@ class Attention(nn.Module):
         self.out = nn.Linear(model_params.d_model, model_params.d_model, bias=False)
         # True where query i may see key j, which is on and below the diagonal.
         # A buffer moves with the model between devices but is not trained.
-        mask = torch.ones(task_params.seq_len, task_params.seq_len, dtype=torch.bool).tril()
+        mask = torch.ones(seq_len, seq_len, dtype=torch.bool).tril()
         self.register_buffer("causal_mask", mask, persistent=False)
 
     def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
@@ -141,10 +141,10 @@ class Block(nn.Module):
     why the stream can be read as a sum of what each step wrote.
     """
 
-    def __init__(self, task_params: TaskParams, model_params: ModelParams) -> None:
+    def __init__(self, seq_len: int, model_params: ModelParams) -> None:
         super().__init__()
         self.norm_attn = _norm(model_params)
-        self.attn = Attention(task_params, model_params)
+        self.attn = Attention(seq_len, model_params)
         self.norm_mlp = _norm(model_params)
         self.mlp = MLP(model_params) if model_params.use_mlp else None
 
@@ -184,7 +184,7 @@ class Transformer(nn.Module):
         self.model_params = model_params
         self.token_embedding = nn.Embedding(task_params.vocab_size, model_params.d_model)
         self.position_embedding = nn.Embedding(task_params.seq_len, model_params.d_model)
-        self.blocks = nn.ModuleList(Block(task_params, model_params) for _ in range(model_params.n_layers))
+        self.blocks = nn.ModuleList(Block(task_params.seq_len, model_params) for _ in range(model_params.n_layers))
         self.norm_final = _norm(model_params)
         self.unembed = nn.Linear(model_params.d_model, task_params.vocab_size, bias=False)
         self.apply(_init_weights)
@@ -213,16 +213,11 @@ class Transformer(nn.Module):
         logits = self.unembed(self.norm_final(x))
         return TransformerOutput(logits=logits, patterns=tuple(patterns), residuals=tuple(residuals))
 
-    @staticmethod
-    def load_transformer_from_dir(
-        path: Path,
-        *,
-        config_file_name: str = "config.toml",
-        state_file_name: str = "model.pt",
-    ) -> Transformer:
-        config = ModelConfig.model_validate_toml((path / config_file_name).read_text())
-        transformer = Transformer(config.task_params, config.model_params)
-        transformer.load_state_dict(torch.load(path / state_file_name, weights_only=True))
+    @classmethod
+    def load_transformer_from_dir(cls, path: Path) -> Self:
+        config = ModelConfig.model_validate_toml((path / "config.toml").read_text())
+        transformer = cls(config.task_params, config.model_params)
+        transformer.load_state_dict(torch.load(path / "model.pt", weights_only=True))
         transformer.eval()
         return transformer
 
