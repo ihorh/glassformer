@@ -1,6 +1,7 @@
+import json
 import logging
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, TypedDict, cast
 
 import torch
 
@@ -48,45 +49,66 @@ def train(
         weight_decay=train_params.weight_decay,
     )
 
-    loss = torch.tensor(float("inf"))
-
     eval_batch = reversal.sample_batch(1024, torch.Generator().manual_seed(seed + 1))
 
     eval_result = _eval_transformer(transformer, eval_batch)
-    log.info("EVAL. Initial seq accuracy: %.3f%%", eval_result.accuracy_sequence * 100)
-    log.info("EVAL. Initial dig accuracy: %.3f%%", eval_result.accuracy_digit * 100)
+    jsonline = _metrics_record_line(0, None, eval_result)
+    log.info(_record_line_to_str(jsonline))
 
     transformer.train()
 
-    for i in range(steps):
-        tokens, targets, loss_mask = reversal.sample_batch(batch_size, generator)
-        result: TransformerOutput = transformer(tokens)
-        logits = result.logits
-        loss = torch.nn.functional.cross_entropy(logits[loss_mask], targets[loss_mask])
-        optimizer.zero_grad()
-        loss.backward()  # pyright: ignore[reportUnknownMemberType]
-        optimizer.step()  # pyright: ignore[reportUnknownMemberType]
+    with (out_dir / "metrics.jsonl").open("w") as stream:
+        print(json.dumps(jsonline), file=stream)
 
-        if i % eval_every == 0 or (i < eval_every and i % dense_eval_every == 0):
-            eval_result = _eval_transformer(transformer, eval_batch)
-            log.info("EVAL. step %d seq acc: %.3f%%", i, eval_result.accuracy_sequence * 100)
-            log.info("EVAL. step %d dig acc: %.3f%%", i, eval_result.accuracy_digit * 100)
-            log.info("LOSS. step %d loss: %.5f", i, loss.item())
+        for i in range(1, steps + 1):
+            tokens, targets, loss_mask = reversal.sample_batch(batch_size, generator)
+            result: TransformerOutput = transformer(tokens)
+            logits = result.logits
+            loss = torch.nn.functional.cross_entropy(logits[loss_mask], targets[loss_mask])
+            optimizer.zero_grad()
+            loss.backward()  # pyright: ignore[reportUnknownMemberType]
+            optimizer.step()  # pyright: ignore[reportUnknownMemberType]
 
-            transformer.train()
+            if i == steps or i % eval_every == 0 or (i < eval_every and i % dense_eval_every == 0):
+                eval_result = _eval_transformer(transformer, eval_batch)
+                jsonline = _metrics_record_line(i, loss.item(), eval_result)
+                log.info(_record_line_to_str(jsonline))
+                print(json.dumps(jsonline), file=stream)
 
-    eval_result = _eval_transformer(transformer, eval_batch)
-    log.info("EVAL. Final seq acc: %.3f%%", eval_result.accuracy_sequence * 100)
-    log.info("EVAL. Final dig acc: %.3f%%", eval_result.accuracy_digit * 100)
-    log.info("EVAL LOSS. final: %.5f", eval_result.loss)
-    log.info("LOSS. final: %.5f", loss.item())
+                transformer.train()
 
     torch.save(transformer.state_dict(), out_dir / "model.pt")
 
 
+class MetricsRecordLine(TypedDict):
+    step: int
+    train_loss: float | None
+    eval_loss: float
+    acc_dig: float
+    acc_seq: float
+
+
+def _metrics_record_line(step: int, train_loss: float | None, eval_result: EvalResult) -> MetricsRecordLine:
+    return MetricsRecordLine(
+        step=step,
+        train_loss=train_loss,
+        eval_loss=eval_result.loss,
+        acc_dig=eval_result.accuracy_digit,
+        acc_seq=eval_result.accuracy_sequence,
+    )
+
+
+def _record_line_to_str(r: MetricsRecordLine) -> str:
+    train_loss = "-" if r["train_loss"] is None else f"{r['train_loss']:.5f}"
+    return (
+        f"#{r['step']} - loss: {train_loss}, evloss: {r['eval_loss']:.5f}, "
+        f"accdig: {r['acc_dig']:.3%}, accseq: {r['acc_seq']:.3%}"
+    )
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class EvalResult:
-    loss: torch.Tensor
+    loss: float
     accuracy_digit: float
     accuracy_sequence: float
 
@@ -105,7 +127,7 @@ def _eval_transformer(
         eval_accuracy = (eval_logits.argmax(-1) == eval_targets)[eval_mask].float().mean()
 
     return EvalResult(
-        loss=eval_loss,
+        loss=eval_loss.item(),
         accuracy_digit=eval_accuracy.item(),
         accuracy_sequence=seq_accuracy.item(),
     )
