@@ -16,3 +16,8 @@ class TrainParams(BaseModel):
     lr: float
     weight_decay: float
     eval_every: int
+
+
+class TaskParams(BaseModel):
+    vocab_size: int
+    seq_len: int

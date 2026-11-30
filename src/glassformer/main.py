@@ -13,7 +13,7 @@ from pydantic_settings import (
 )
 
 from glassformer._settings import TomlSettingsFromPositionalArg
-from glassformer.config import ModelParams, TrainParams  # noqa: TC001
+from glassformer.config import ModelParams, TaskParams, TrainParams  # noqa: TC001
 from glassformer.train import train
 
 OUT: Final[Path] = Path.cwd() / "runs" / "reversal"
@@ -21,6 +21,7 @@ OUT: Final[Path] = Path.cwd() / "runs" / "reversal"
 
 class TrainCmd(TomlSettingsFromPositionalArg):
     seed: int
+    task_params: TaskParams
     model: ModelParams
     train: TrainParams
 
@@ -28,7 +29,7 @@ class TrainCmd(TomlSettingsFromPositionalArg):
         OUT.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(self.params_file, OUT / "config.toml")
 
-        train(self.seed, self.model, self.train, OUT)
+        train(self.seed, self.task_params, self.model, self.train, OUT)
 
 
 class GlassFormerApp(BaseSettings):

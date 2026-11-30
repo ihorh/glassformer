@@ -1,12 +1,24 @@
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 import torch
 from torch import Tensor
+
+if TYPE_CHECKING:
+    from glassformer.config import TaskParams
 
 VOCAB_SIZE: Final = 11
 INP_SEQ_LEN: Final = 8
 SEQ_LEN: Final = 2 * INP_SEQ_LEN  # x0..x7 SEP y0..y6
 SEP_TOKEN: Final = 10
+
+
+def check_params(task_params: TaskParams) -> None:
+    if task_params.vocab_size != VOCAB_SIZE:
+        msg = f"reversal needs vocab_size={VOCAB_SIZE}, got {task_params.vocab_size}"
+        raise ValueError(msg)
+    if task_params.seq_len != SEQ_LEN:
+        msg = f"reversal needs seq_len={SEQ_LEN}, got {task_params.seq_len}"
+        raise ValueError(msg)
 
 
 def sample_batch(batch_size: int, generator: torch.Generator) -> tuple[Tensor, Tensor, Tensor]:

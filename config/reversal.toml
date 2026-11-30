@@ -1,5 +1,9 @@
 seed = 0
 
+[task_params]
+vocab_size = 11
+seq_len = 16
+
 [model]
 n_layers = 1
 n_heads = 1

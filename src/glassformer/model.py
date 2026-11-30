@@ -10,9 +10,13 @@ token at every position, and those scores are the logits.
 
 import math
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Self
 
 import torch
 from torch import Tensor, nn
+
+if TYPE_CHECKING:
+    from glassformer.config import ModelParams, TaskParams
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +53,19 @@ class ModelConfig:
     d_mlp: int
     use_mlp: bool
     use_layernorm: bool
+
+    @classmethod
+    def from_config_params(cls, task_params: TaskParams, model_params: ModelParams) -> Self:
+        return cls(
+            vocab_size=task_params.vocab_size,
+            seq_len=task_params.seq_len,
+            n_layers=model_params.n_layers,
+            n_heads=model_params.n_heads,
+            d_model=model_params.d_model,
+            d_mlp=model_params.d_mlp,
+            use_mlp=model_params.use_mlp,
+            use_layernorm=model_params.use_layernorm,
+        )
 
 
 @dataclass(frozen=True, slots=True)

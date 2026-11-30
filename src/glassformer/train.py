@@ -11,27 +11,20 @@ from glassformer.tasks import reversal
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from glassformer.config import ModelParams, TrainParams
+    from glassformer.config import ModelParams, TaskParams, TrainParams
 
 log = logging.getLogger(__name__)
 
 
 def train(
     seed: int,
+    task_params: TaskParams,
     model_params: ModelParams,
     train_params: TrainParams,
     out_dir: Path,
 ) -> None:
-    model_config = ModelConfig(
-        vocab_size=reversal.VOCAB_SIZE,
-        seq_len=reversal.SEQ_LEN,
-        n_layers=model_params.n_layers,
-        n_heads=model_params.n_heads,
-        d_model=model_params.d_model,
-        d_mlp=model_params.d_mlp,
-        use_mlp=model_params.use_mlp,
-        use_layernorm=model_params.use_layernorm,
-    )
+    reversal.check_params(task_params)
+    model_config = ModelConfig.from_config_params(task_params, model_params)
 
     batch_size = train_params.batch_size
     steps = train_params.steps
