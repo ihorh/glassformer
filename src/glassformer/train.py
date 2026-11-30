@@ -36,6 +36,8 @@ def train(
     batch_size = train_params.batch_size
     steps = train_params.steps
     eval_every = train_params.eval_every
+    dense_eval_every = max(eval_every // 10, 1)
+
     generator = torch.manual_seed(seed)  # pyright: ignore[reportUnknownMemberType]
 
     transformer = Transformer(model_config)
@@ -65,7 +67,7 @@ def train(
         loss.backward()  # pyright: ignore[reportUnknownMemberType]
         optimizer.step()  # pyright: ignore[reportUnknownMemberType]
 
-        if i % eval_every == 0 or (i < eval_every and i % (eval_every // 10) == 0):
+        if i % eval_every == 0 or (i < eval_every and i % dense_eval_every == 0):
             eval_result = _eval_transformer(transformer, eval_batch)
             log.info("EVAL. step %d seq acc: %.3f%%", i, eval_result.accuracy_sequence * 100)
             log.info("EVAL. step %d dig acc: %.3f%%", i, eval_result.accuracy_digit * 100)
