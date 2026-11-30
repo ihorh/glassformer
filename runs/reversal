@@ -1,1 +1,0 @@
-ModelConfig(vocab_size=11, seq_len=16, n_layers=1, n_heads=1, d_model=64, d_mlp=256, use_mlp=True, use_layernorm=True)
