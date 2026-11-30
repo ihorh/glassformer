@@ -7,7 +7,7 @@ from pydantic_settings import (
     CliSubCommand,
 )
 
-from glassformer.settings import TomlSettingsFromPositionalArg
+from glassformer._settings import TomlSettingsFromPositionalArg
 
 OUT: Final[Path] = Path.cwd() / "runs" / "reversal"
 
