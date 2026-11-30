@@ -22,7 +22,6 @@ def train(
     train_params: TrainParams,
     out_dir: Path,
 ) -> None:
-    out_dir.mkdir(parents=True, exist_ok=True)
     model_config = ModelConfig(
         vocab_size=reversal.VOCAB_SIZE,
         seq_len=reversal.SEQ_LEN,
@@ -77,6 +76,7 @@ def train(
 
                 transformer.train()
 
+    (out_dir / "summary.json").write_text(json.dumps(jsonline, indent=2) + "\n")
     torch.save(transformer.state_dict(), out_dir / "model.pt")
 
 

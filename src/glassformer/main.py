@@ -1,6 +1,7 @@
 import logging
 import logging.config
 import os
+import shutil
 import tomllib
 from pathlib import Path
 from typing import Final
@@ -24,7 +25,8 @@ class TrainCmd(TomlSettingsFromPositionalArg):
     train: TrainParams
 
     def cli_cmd(self) -> None:
-        OUT.parent.mkdir(parents=True, exist_ok=True)
+        OUT.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(self.params_file, OUT / "config.toml")
 
         train(self.seed, self.model, self.train, OUT)
 

@@ -5,8 +5,8 @@ stages:
     deps:
     - path: src/glassformer
       hash: md5
-      md5: 717442d6882506d0b39ecf8123dfcd0e.dir
-      size: 17632
+      md5: 5c760866b85eb41681170fe67834223e.dir
+      size: 17736
       nfiles: 8
     params:
       config/reversal.toml:
@@ -27,6 +27,6 @@ stages:
     outs:
     - path: runs/reversal
       hash: md5
-      md5: f16107b64c59359b9883812909b4a42c.dir
-      size: 81008
-      nfiles: 2
+      md5: 907663e8d6ca80a24d9a2c4f4bd2dea3.dir
+      size: 81325
+      nfiles: 4
