@@ -1,1 +1,16 @@
-asdf="qwer"
+seed = 0
+
+[model]
+n_layers = 1
+n_heads = 1
+d_model = 64
+d_mlp = 256
+use_mlp = true
+use_layernorm = true
+
+[train]
+steps = 2000
+batch_size = 128
+lr = 1e-3
+weight_decay = 0.0
+eval_every = 100
