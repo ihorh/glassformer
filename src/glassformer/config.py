@@ -1,7 +1,44 @@
-from pydantic import BaseModel
+import tomllib
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict
+
+
+class ModelConfig(BaseModel):
+    task_params: TaskParams
+    model_params: ModelParams
+
+    @classmethod
+    def model_validate_toml(cls, toml_data: str) -> Self:
+        return cls.model_validate(tomllib.loads(toml_data))
+
+
+class ModelTrainConfig(ModelConfig):
+    train_params: TrainParams
 
 
 class ModelParams(BaseModel):
+    """The shape of a Transformer, and which parts it uses.
+
+    Attributes
+    ----------
+    n_layers
+        Number of blocks.
+    n_heads
+        Attention heads per block. It must divide d_model.
+    d_model
+        Width of the residual stream.
+    d_mlp
+        Hidden width of each MLP. Unused when use_mlp is False.
+    use_mlp
+        Whether each block has an MLP after its attention.
+    use_layernorm
+        Whether a LayerNorm comes before each attention, each MLP, and the
+        unembedding.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
     n_layers: int
     n_heads: int
     d_model: int
@@ -11,6 +48,9 @@ class ModelParams(BaseModel):
 
 
 class TrainParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seed: int
     steps: int
     batch_size: int
     lr: float
@@ -19,5 +59,18 @@ class TrainParams(BaseModel):
 
 
 class TaskParams(BaseModel):
+    """What a task fixes about the Transformer that learns it.
+
+    Attributes
+    ----------
+    vocab_size
+        Number of distinct tokens.
+    seq_len
+        Longest sequence the model accepts. The positional embedding has one
+        row per position, so the model cannot read past it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
     vocab_size: int
     seq_len: int

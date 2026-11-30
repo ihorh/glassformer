@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Final
 
 import pytest
 
+from glassformer.model import Transformer
 from glassformer.model_api import ReversalTransformerApi
 
 if TYPE_CHECKING:
@@ -16,7 +17,7 @@ DIR: Final = Path("runs") / "reversal"
 
 @pytest.fixture
 def api() -> ReversalTransformerApi:
-    return ReversalTransformerApi.create_api_from_dir(DIR)
+    return ReversalTransformerApi(Transformer.load_transformer_from_dir(DIR))
 
 
 @pytest.mark.parametrize(

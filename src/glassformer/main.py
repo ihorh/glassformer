@@ -9,27 +9,24 @@ from typing import Final
 from pydantic_settings import (
     BaseSettings,
     CliApp,
+    CliPositionalArg,
     CliSubCommand,
 )
 
-from glassformer._settings import TomlSettingsFromPositionalArg
-from glassformer.config import ModelParams, TaskParams, TrainParams  # noqa: TC001
+from glassformer.config import ModelTrainConfig
 from glassformer.train import train
 
 OUT: Final[Path] = Path.cwd() / "runs" / "reversal"
 
 
-class TrainCmd(TomlSettingsFromPositionalArg):
-    seed: int
-    task_params: TaskParams
-    model: ModelParams
-    train: TrainParams
+class TrainCmd(BaseSettings):
+    params_file: CliPositionalArg[str]
 
     def cli_cmd(self) -> None:
+        model_config = ModelTrainConfig.model_validate_toml(Path(self.params_file).read_text())
         OUT.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(self.params_file, OUT / "config.toml")
-
-        train(self.seed, self.task_params, self.model, self.train, OUT)
+        train(model_config, OUT)
 
 
 class GlassFormerApp(BaseSettings):

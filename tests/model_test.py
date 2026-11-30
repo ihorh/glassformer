@@ -5,7 +5,8 @@ from typing import Final
 import pytest
 import torch
 
-from glassformer.model import ModelConfig, Transformer, TransformerOutput
+from glassformer.config import ModelConfig, ModelParams, TaskParams
+from glassformer.model import Transformer, TransformerOutput
 
 log = logging.getLogger(__name__)
 
@@ -24,30 +25,35 @@ def generator() -> torch.Generator:
 @pytest.fixture(scope="module")
 def model_config() -> ModelConfig:
     model_config = ModelConfig(
-        vocab_size=VOCAB_SIZE,
-        seq_len=SEQ_LEN,
-        n_layers=2,
-        n_heads=2,
-        d_model=64,
-        d_mlp=128,
-        use_mlp=True,
-        use_layernorm=True,
+        task_params=TaskParams(
+            vocab_size=VOCAB_SIZE,
+            seq_len=SEQ_LEN,
+        ),
+        model_params=ModelParams(
+            n_layers=2,
+            n_heads=2,
+            d_model=64,
+            d_mlp=128,
+            use_mlp=True,
+            use_layernorm=True,
+        ),
     )
     log.info("model config: %s", model_config)
-    log.info("model config - vocab_size: %s", model_config.vocab_size)
-    log.info("model config - seq_len.  : %s", model_config.seq_len)
+    log.info("model config - vocab_size: %s", model_config.task_params.vocab_size)
+    log.info("model config - seq_len.  : %s", model_config.task_params.seq_len)
 
     return model_config
 
 
 @pytest.fixture
 def transformer(model_config: ModelConfig) -> Transformer:
-    return Transformer(model_config)
+    return Transformer(model_config.task_params, model_config.model_params)
 
 
 @pytest.fixture
 def batch(model_config: ModelConfig) -> torch.Tensor:
-    return torch.randint(0, model_config.vocab_size, (BATCH_SIZE, model_config.seq_len))
+    task_params = model_config.task_params
+    return torch.randint(0, task_params.vocab_size, (BATCH_SIZE, task_params.seq_len))
 
 
 @pytest.mark.parametrize("edit_idx", [5, 7])
@@ -97,8 +103,9 @@ def test_model_can_overfit(model_config: ModelConfig):
     So it can memorize a small fixed batch. If a wiring bug blocks the gradient
     somewhere, the loss stalls.
     """
-    transformer = Transformer(model_config)
-    tokens = torch.randint(0, model_config.vocab_size, (OVERFIT_BATCH_SIZE, model_config.seq_len))
+    task_params = model_config.task_params
+    transformer = Transformer(task_params, model_config.model_params)
+    tokens = torch.randint(0, task_params.vocab_size, (OVERFIT_BATCH_SIZE, task_params.seq_len))
     tokens[:, 0] = torch.arange(OVERFIT_BATCH_SIZE)  # give each sequence a different first token
     inputs = tokens[:, :-1]
     targets = tokens[:, 1:]
@@ -112,7 +119,7 @@ def test_model_can_overfit(model_config: ModelConfig):
 
     for i in range(OVERFIT_STEPS):
         logits = transformer(inputs).logits
-        logits = logits.reshape(-1, model_config.vocab_size)
+        logits = logits.reshape(-1, task_params.vocab_size)
         loss = torch.nn.functional.cross_entropy(logits, targets)
         optimizer.zero_grad()
         loss.backward()  # pyright: ignore[reportUnknownMemberType]

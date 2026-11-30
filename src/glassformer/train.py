@@ -5,35 +5,34 @@ from typing import TYPE_CHECKING, TypedDict, cast
 
 import torch
 
-from glassformer.model import ModelConfig, Transformer, TransformerOutput
+from glassformer.model import Transformer, TransformerOutput
 from glassformer.tasks import reversal
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from glassformer.config import ModelParams, TaskParams, TrainParams
+    from glassformer.config import ModelTrainConfig
 
 log = logging.getLogger(__name__)
 
 
 def train(
-    seed: int,
-    task_params: TaskParams,
-    model_params: ModelParams,
-    train_params: TrainParams,
+    model_config: ModelTrainConfig,
     out_dir: Path,
 ) -> None:
+    task_params = model_config.task_params
+    model_params = model_config.model_params
+    train_params = model_config.train_params
     reversal.check_params(task_params)
-    model_config = ModelConfig.from_config_params(task_params, model_params)
 
     batch_size = train_params.batch_size
     steps = train_params.steps
     eval_every = train_params.eval_every
     dense_eval_every = max(eval_every // 10, 1)
 
-    generator = torch.manual_seed(seed)  # pyright: ignore[reportUnknownMemberType]
+    generator = torch.manual_seed(train_params.seed)  # pyright: ignore[reportUnknownMemberType]
 
-    transformer = Transformer(model_config)
+    transformer = Transformer(task_params, model_params)
 
     optimizer = torch.optim.AdamW(
         transformer.parameters(),
@@ -41,7 +40,7 @@ def train(
         weight_decay=train_params.weight_decay,
     )
 
-    eval_batch = reversal.sample_batch(1024, torch.Generator().manual_seed(seed + 1))
+    eval_batch = reversal.sample_batch(1024, torch.Generator().manual_seed(train_params.seed + 1))
 
     eval_result = _eval_transformer(transformer, eval_batch)
     jsonline = _metrics_record_line(0, None, eval_result)

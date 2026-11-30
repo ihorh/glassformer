@@ -10,62 +10,17 @@ token at every position, and those scores are the logits.
 
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
 import torch
 from torch import Tensor, nn
 
+from glassformer.config import ModelConfig
+
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from glassformer.config import ModelParams, TaskParams
-
-
-@dataclass(frozen=True, slots=True)
-class ModelConfig:
-    """The shape of a Transformer, and which parts it uses.
-
-    Attributes
-    ----------
-    vocab_size
-        Number of distinct tokens.
-    seq_len
-        Longest sequence the model accepts. The positional embedding has one
-        row per position, so the model cannot read past it.
-    n_layers
-        Number of blocks.
-    n_heads
-        Attention heads per block. It must divide d_model.
-    d_model
-        Width of the residual stream.
-    d_mlp
-        Hidden width of each MLP. Unused when use_mlp is False.
-    use_mlp
-        Whether each block has an MLP after its attention.
-    use_layernorm
-        Whether a LayerNorm comes before each attention, each MLP, and the
-        unembedding.
-    """
-
-    vocab_size: int
-    seq_len: int
-    n_layers: int
-    n_heads: int
-    d_model: int
-    d_mlp: int
-    use_mlp: bool
-    use_layernorm: bool
-
-    @classmethod
-    def from_config_params(cls, task_params: TaskParams, model_params: ModelParams) -> Self:
-        return cls(
-            vocab_size=task_params.vocab_size,
-            seq_len=task_params.seq_len,
-            n_layers=model_params.n_layers,
-            n_heads=model_params.n_heads,
-            d_model=model_params.d_model,
-            d_mlp=model_params.d_mlp,
-            use_mlp=model_params.use_mlp,
-            use_layernorm=model_params.use_layernorm,
-        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,18 +64,18 @@ class Attention(nn.Module):
 
     causal_mask: Tensor
 
-    def __init__(self, config: ModelConfig) -> None:
+    def __init__(self, task_params: TaskParams, model_params: ModelParams) -> None:
         super().__init__()
-        if config.d_model % config.n_heads != 0:
-            msg = f"n_heads ({config.n_heads}) must divide d_model ({config.d_model})"
+        if model_params.d_model % model_params.n_heads != 0:
+            msg = f"n_heads ({model_params.n_heads}) must divide d_model ({model_params.d_model})"
             raise ValueError(msg)
-        self.n_heads = config.n_heads
-        self.d_head = config.d_model // config.n_heads
-        self.qkv = nn.Linear(config.d_model, 3 * config.d_model, bias=False)
-        self.out = nn.Linear(config.d_model, config.d_model, bias=False)
+        self.n_heads = model_params.n_heads
+        self.d_head = model_params.d_model // model_params.n_heads
+        self.qkv = nn.Linear(model_params.d_model, 3 * model_params.d_model, bias=False)
+        self.out = nn.Linear(model_params.d_model, model_params.d_model, bias=False)
         # True where query i may see key j, which is on and below the diagonal.
         # A buffer moves with the model between devices but is not trained.
-        mask = torch.ones(config.seq_len, config.seq_len, dtype=torch.bool).tril()
+        mask = torch.ones(task_params.seq_len, task_params.seq_len, dtype=torch.bool).tril()
         self.register_buffer("causal_mask", mask, persistent=False)
 
     def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
@@ -167,7 +122,7 @@ class MLP(nn.Module):
     between positions.
     """
 
-    def __init__(self, config: ModelConfig) -> None:
+    def __init__(self, config: ModelParams) -> None:
         super().__init__()
         self.up = nn.Linear(config.d_model, config.d_mlp, bias=False)
         self.down = nn.Linear(config.d_mlp, config.d_model, bias=False)
@@ -186,12 +141,12 @@ class Block(nn.Module):
     why the stream can be read as a sum of what each step wrote.
     """
 
-    def __init__(self, config: ModelConfig) -> None:
+    def __init__(self, task_params: TaskParams, model_params: ModelParams) -> None:
         super().__init__()
-        self.norm_attn = _norm(config)
-        self.attn = Attention(config)
-        self.norm_mlp = _norm(config)
-        self.mlp = MLP(config) if config.use_mlp else None
+        self.norm_attn = _norm(model_params)
+        self.attn = Attention(task_params, model_params)
+        self.norm_mlp = _norm(model_params)
+        self.mlp = MLP(model_params) if model_params.use_mlp else None
 
     def forward(self, x: Tensor) -> tuple[Tensor, Tensor]:
         """Return the updated stream and the attention pattern.
@@ -223,14 +178,15 @@ class Transformer(nn.Module):
     second vector for each position.
     """
 
-    def __init__(self, config: ModelConfig) -> None:
+    def __init__(self, task_params: TaskParams, model_params: ModelParams) -> None:
         super().__init__()
-        self.config = config
-        self.token_embedding = nn.Embedding(config.vocab_size, config.d_model)
-        self.position_embedding = nn.Embedding(config.seq_len, config.d_model)
-        self.blocks = nn.ModuleList(Block(config) for _ in range(config.n_layers))
-        self.norm_final = _norm(config)
-        self.unembed = nn.Linear(config.d_model, config.vocab_size, bias=False)
+        self.task_params = task_params
+        self.model_params = model_params
+        self.token_embedding = nn.Embedding(task_params.vocab_size, model_params.d_model)
+        self.position_embedding = nn.Embedding(task_params.seq_len, model_params.d_model)
+        self.blocks = nn.ModuleList(Block(task_params, model_params) for _ in range(model_params.n_layers))
+        self.norm_final = _norm(model_params)
+        self.unembed = nn.Linear(model_params.d_model, task_params.vocab_size, bias=False)
         self.apply(_init_weights)
 
     def forward(self, tokens: Tensor) -> TransformerOutput:
@@ -242,8 +198,8 @@ class Transformer(nn.Module):
             Integer token ids of shape (batch, position).
         """
         n_positions = tokens.shape[1]
-        if n_positions > self.config.seq_len:
-            msg = f"got {n_positions} positions, but seq_len is {self.config.seq_len}"
+        if n_positions > self.task_params.seq_len:
+            msg = f"got {n_positions} positions, but seq_len is {self.task_params.seq_len}"
             raise ValueError(msg)
         positions = torch.arange(n_positions, device=tokens.device)
         # (position, d_model) broadcasts over the batch axis.
@@ -257,11 +213,24 @@ class Transformer(nn.Module):
         logits = self.unembed(self.norm_final(x))
         return TransformerOutput(logits=logits, patterns=tuple(patterns), residuals=tuple(residuals))
 
+    @staticmethod
+    def load_transformer_from_dir(
+        path: Path,
+        *,
+        config_file_name: str = "config.toml",
+        state_file_name: str = "model.pt",
+    ) -> Transformer:
+        config = ModelConfig.model_validate_toml((path / config_file_name).read_text())
+        transformer = Transformer(config.task_params, config.model_params)
+        transformer.load_state_dict(torch.load(path / state_file_name, weights_only=True))
+        transformer.eval()
+        return transformer
 
-def _norm(config: ModelConfig) -> nn.Module:
+
+def _norm(model_params: ModelParams) -> nn.Module:
     """Return a LayerNorm, or a no-op when the config turns LayerNorm off."""
-    if config.use_layernorm:
-        return nn.LayerNorm(config.d_model, bias=False)
+    if model_params.use_layernorm:
+        return nn.LayerNorm(model_params.d_model, bias=False)
     return nn.Identity()
 
 

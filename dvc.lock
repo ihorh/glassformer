@@ -5,23 +5,23 @@ stages:
     deps:
     - path: src/glassformer
       hash: md5
-      md5: 16786950fc07253da7190bccf7f41aaf.dir
-      size: 20638
-      nfiles: 11
+      md5: bc22ba65f119bb2bf75061ce81e7ffff.dir
+      size: 20074
+      nfiles: 10
     params:
       config/reversal.toml:
-        model:
+        model_params:
           n_layers: 1
           n_heads: 1
           d_model: 64
           d_mlp: 256
           use_mlp: false
           use_layernorm: true
-        seed: 0
         task_params:
           vocab_size: 11
           seq_len: 16
-        train:
+        train_params:
+          seed: 0
           steps: 200
           batch_size: 128
           lr: 0.001
@@ -30,6 +30,6 @@ stages:
     outs:
     - path: runs/reversal
       hash: md5
-      md5: 5e2b476aa21682b9dc194a46c46c014f.dir
-      size: 81369
+      md5: d67c7c993236e9152e1f97ec3d111e74.dir
+      size: 81382
       nfiles: 4
