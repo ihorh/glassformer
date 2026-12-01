@@ -10,6 +10,10 @@ loss.
 
 No model code exists yet.
 
+The training curves and attention patterns of the committed runs are charted
+at <https://ihorh.github.io/glassformer/>. CI rebuilds that page on every push
+to `main`.
+
 ## Development
 
 You need [uv](https://docs.astral.sh/uv/). It installs the Python version
