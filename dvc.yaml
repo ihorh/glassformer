@@ -19,10 +19,14 @@ stages:
       - ${runsdir}/${item.cfg}/config.toml: {cache: false}
       - ${runsdir}/${item.cfg}/model.pt: {cache: false}
       - ${runsdir}/${item.cfg}/metrics.jsonl: {cache: false}
-      - ${runsdir}/${item.cfg}/metrics.csv: {cache: false}
     metrics:
       - ${runsdir}/${item.cfg}/summary.json:
           cache: false
+    plots:
+      - ${runsdir}/${item.cfg}/metrics.csv:
+          cache: false
+          x: step
+          template: training
 
   analyze:
     matrix: {cfg: "${cfgs}"}

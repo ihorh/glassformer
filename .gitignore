@@ -12,3 +12,6 @@ dist/
 
 # os
 .DS_Store
+
+# dvc
+dvc_plots/

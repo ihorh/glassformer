@@ -1,0 +1,56 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {"values": "<DVC_METRIC_DATA>"},
+  "title": "<DVC_METRIC_TITLE>",
+  "transform": [
+    {"calculate": "toNumber(datum.step)", "as": "step"}
+  ],
+  "vconcat": [
+    {
+      "title": "Loss",
+      "width": 400,
+      "height": 200,
+      "transform": [
+        {"fold": ["train_loss", "eval_loss"], "as": ["series", "value"]},
+        {"calculate": "toNumber(datum.value)", "as": "value"}
+      ],
+      "mark": {"type": "line", "point": true},
+      "encoding": {
+        "x": {"field": "step", "type": "quantitative"},
+        "y": {"field": "value", "type": "quantitative", "title": "loss"},
+        "color": {"field": "series", "type": "nominal", "title": null},
+        "tooltip": [
+          {"field": "step", "type": "quantitative"},
+          {"field": "series", "type": "nominal"},
+          {"field": "value", "type": "quantitative", "format": ".4f"}
+        ]
+      }
+    },
+    {
+      "title": "Accuracy",
+      "width": 400,
+      "height": 200,
+      "transform": [
+        {"fold": ["acc_dig", "acc_seq"], "as": ["series", "value"]},
+        {"calculate": "toNumber(datum.value)", "as": "value"}
+      ],
+      "mark": {"type": "line", "point": true},
+      "encoding": {
+        "x": {"field": "step", "type": "quantitative"},
+        "y": {
+          "field": "value",
+          "type": "quantitative",
+          "title": "accuracy",
+          "scale": {"domain": [0, 1]}
+        },
+        "color": {"field": "series", "type": "nominal", "title": null},
+        "tooltip": [
+          {"field": "step", "type": "quantitative"},
+          {"field": "series", "type": "nominal"},
+          {"field": "value", "type": "quantitative", "format": ".3f"}
+        ]
+      }
+    }
+  ],
+  "resolve": {"scale": {"color": "independent"}}
+}

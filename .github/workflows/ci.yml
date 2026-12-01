@@ -25,3 +25,28 @@ jobs:
           END { exit bad }'
       - run: uv run pyright
       - run: uv run pytest
+
+  report:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.2.0
+      - run: uv sync --locked
+      - name: Fail if the committed runs are stale
+        run: uv run dvc status --quiet
+      - run: uv run dvc plots show -o site
+      - run: uv run dvc metrics show --md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
