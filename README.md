@@ -8,7 +8,7 @@ should solve it is known in advance, as an anti-diagonal attention map is for
 reversal. Tests can then check that solution in the weights, not only in the
 loss.
 
-No model code exists yet.
+Reversal works so far. The other two tasks are still to come.
 
 The training curves and attention patterns of the committed runs are charted
 at <https://ihorh.github.io/glassformer/>. CI rebuilds that page on every push
