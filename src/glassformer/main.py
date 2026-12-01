@@ -1,30 +1,16 @@
 import logging
 import logging.config
 import os
-import shutil
 import tomllib
 from pathlib import Path
 
 from pydantic_settings import (
     BaseSettings,
     CliApp,
-    CliPositionalArg,
     CliSubCommand,
 )
 
-from glassformer.config import ModelTrainConfig
-from glassformer.train import train
-
-
-class TrainCmd(BaseSettings):
-    params_file: CliPositionalArg[Path]
-    out_dir: CliPositionalArg[Path]
-
-    def cli_cmd(self) -> None:
-        config = ModelTrainConfig.model_validate_toml(self.params_file.read_text())
-        self.out_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(self.params_file, self.out_dir / "config.toml")
-        train(config, self.out_dir)
+from glassformer.train import TrainCmd  # noqa: TC001
 
 
 class GlassFormerApp(BaseSettings):

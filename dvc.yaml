@@ -11,7 +11,10 @@ stages:
     params:
       - config/${item.cfg}.toml:
     deps:
-      - src/glassformer
+      - src/glassformer/config.py
+      - src/glassformer/model.py
+      - src/glassformer/task.py
+      - src/glassformer/train.py
     outs:
       - ${runsdir}/${item.cfg}/config.toml: {cache: false}
       - ${runsdir}/${item.cfg}/model.pt: {cache: false}

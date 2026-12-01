@@ -1,19 +1,29 @@
 import json
 import logging
+import shutil
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TypedDict, cast
+from pathlib import Path  # noqa: TC003
+from typing import TypedDict, cast
 
 import torch
+from pydantic_settings import BaseSettings, CliPositionalArg
 
+from glassformer.config import ModelTrainConfig
 from glassformer.model import Transformer, TransformerOutput
 from glassformer.task import get_task
 
-if TYPE_CHECKING:
-    from pathlib import Path
-
-    from glassformer.config import ModelTrainConfig
-
 log = logging.getLogger(__name__)
+
+
+class TrainCmd(BaseSettings):
+    params_file: CliPositionalArg[Path]
+    out_dir: CliPositionalArg[Path]
+
+    def cli_cmd(self) -> None:
+        config = ModelTrainConfig.model_validate_toml(self.params_file.read_text())
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(self.params_file, self.out_dir / "config.toml")
+        train(config, self.out_dir)
 
 
 def train(config: ModelTrainConfig, out_dir: Path) -> None:

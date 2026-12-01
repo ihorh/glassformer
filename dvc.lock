@@ -5,11 +5,22 @@ stages:
     - uv run glassformer train config/reversal.toml runs/reversal
     - uv run jsonl2csv < runs/reversal/metrics.jsonl > runs/reversal/metrics.csv
     deps:
-    - path: src/glassformer
+    - path: src/glassformer/config.py
       hash: md5
-      md5: 985e4226eb80c68649c0283eaee5c030.dir
-      size: 20576
-      nfiles: 9
+      md5: 7382b5c16c7959c5d1073d368c74f351
+      size: 1753
+    - path: src/glassformer/model.py
+      hash: md5
+      md5: acd011e35039d170239b3635a539df8e
+      size: 9582
+    - path: src/glassformer/task.py
+      hash: md5
+      md5: 1e82304022430e9e0f387bee543e1c94
+      size: 2044
+    - path: src/glassformer/train.py
+      hash: md5
+      md5: 1e743430545d9bd9edc1615549e7fbf4
+      size: 4601
     params:
       config/reversal.toml:
         model_params:
