@@ -10,11 +10,13 @@ from pydantic_settings import (
     CliSubCommand,
 )
 
+from glassformer.analyze import AnalyzeCmd  # noqa: TC001
 from glassformer.train import TrainCmd  # noqa: TC001
 
 
 class GlassFormerApp(BaseSettings):
     train: CliSubCommand[TrainCmd]
+    analyze: CliSubCommand[AnalyzeCmd]
 
     def cli_cmd(self) -> None:
         CliApp.run_subcommand(self)
