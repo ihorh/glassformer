@@ -4,7 +4,6 @@ import os
 import shutil
 import tomllib
 from pathlib import Path
-from typing import Final
 
 from pydantic_settings import (
     BaseSettings,
@@ -16,17 +15,16 @@ from pydantic_settings import (
 from glassformer.config import ModelTrainConfig
 from glassformer.train import train
 
-OUT: Final[Path] = Path.cwd() / "runs" / "reversal"
-
 
 class TrainCmd(BaseSettings):
-    params_file: CliPositionalArg[str]
+    params_file: CliPositionalArg[Path]
+    out_dir: CliPositionalArg[Path]
 
     def cli_cmd(self) -> None:
-        config = ModelTrainConfig.model_validate_toml(Path(self.params_file).read_text())
-        OUT.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(self.params_file, OUT / "config.toml")
-        train(config, OUT)
+        config = ModelTrainConfig.model_validate_toml(self.params_file.read_text())
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(self.params_file, self.out_dir / "config.toml")
+        train(config, self.out_dir)
 
 
 class GlassFormerApp(BaseSettings):

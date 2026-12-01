@@ -1,12 +1,31 @@
+vars:
+  - cfgs: [reversal]
+  - cfgdir: "config"
+  - runsdir: "runs"
 stages:
   train:
-    matrix:
-      cfg: [reversal] # later add: induction-2l, induction-1l, modadd, modadd-nowd
-    cmd: uv run glassformer train config/${item.cfg}.toml
+    matrix: {cfg: "${cfgs}"} # later add: induction-2l, induction-1l, modadd, modadd-nowd
+    cmd: 
+      - uv run glassformer train ${cfgdir}/${item.cfg}.toml ${runsdir}/${item.cfg}
+      - uv run jsonl2csv < ${runsdir}/${item.cfg}/metrics.jsonl > ${runsdir}/${item.cfg}/metrics.csv
     params:
       - config/${item.cfg}.toml:
     deps:
       - src/glassformer
     outs:
-      - runs/${item.cfg}:
+      - ${runsdir}/${item.cfg}/config.toml: {cache: false}
+      - ${runsdir}/${item.cfg}/model.pt: {cache: false}
+      - ${runsdir}/${item.cfg}/metrics.jsonl: {cache: false}
+      - ${runsdir}/${item.cfg}/metrics.csv: {cache: false}
+    metrics:
+      - ${runsdir}/${item.cfg}/summary.json:
           cache: false
+plots:
+  - loss:
+      x: step
+      y:
+        ${runsdir}/reversal/metrics.csv: [train_loss, eval_loss]
+  - accuracy:
+      x: step
+      y:
+        ${runsdir}/reversal/metrics.csv: [acc_dig, acc_seq]

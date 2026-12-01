@@ -29,6 +29,7 @@ dev = ["dvc>=3.67.1", "pyright==1.1.414", "pytest>=9.1.1"]
 
 [project.scripts]
 glassformer = "glassformer.main:main"
+jsonl2csv = "glassformer.tools.jsonl2csv:main"
 
 [tool.ruff]
 line-length = 120

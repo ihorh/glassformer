@@ -1,13 +1,15 @@
 schema: '2.0'
 stages:
   train@reversal:
-    cmd: uv run glassformer train config/reversal.toml
+    cmd:
+    - uv run glassformer train config/reversal.toml runs/reversal
+    - uv run jsonl2csv < runs/reversal/metrics.jsonl > runs/reversal/metrics.csv
     deps:
     - path: src/glassformer
       hash: md5
-      md5: bc22ba65f119bb2bf75061ce81e7ffff.dir
-      size: 20074
-      nfiles: 10
+      md5: 985e4226eb80c68649c0283eaee5c030.dir
+      size: 20576
+      nfiles: 9
     params:
       config/reversal.toml:
         model_params:
@@ -18,6 +20,7 @@ stages:
           use_mlp: false
           use_layernorm: true
         task_params:
+          name: reversal
           vocab_size: 11
           seq_len: 16
         train_params:
@@ -28,8 +31,23 @@ stages:
           weight_decay: 0.0
           eval_every: 50
     outs:
-    - path: runs/reversal
+    - path: runs/reversal/config.toml
       hash: md5
-      md5: d67c7c993236e9152e1f97ec3d111e74.dir
-      size: 81382
-      nfiles: 4
+      md5: fe93b8a9da328eea0f37fc12f4820085
+      size: 261
+    - path: runs/reversal/metrics.csv
+      hash: md5
+      md5: 293f4c451936235bbfd91a25235f7ee2
+      size: 834
+    - path: runs/reversal/metrics.jsonl
+      hash: md5
+      md5: 51068974ea58510950d05e48b9e1af33
+      size: 1663
+    - path: runs/reversal/model.pt
+      hash: md5
+      md5: 1453e386e034fea29486230cefb68e20
+      size: 79345
+    - path: runs/reversal/summary.json
+      hash: md5
+      md5: 9d30225114f688a02598b79deeb48378
+      size: 129
