@@ -1,0 +1,33 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "data": {"values": "<DVC_METRIC_DATA>"},
+  "title": "<DVC_METRIC_TITLE>",
+  "facet": {
+    "row": {"field": "layer", "type": "ordinal"},
+    "column": {"field": "head", "type": "ordinal"}
+  },
+  "transform": [
+    {"calculate": "toNumber(datum.query)", "as": "query"},
+    {"calculate": "toNumber(datum.key)", "as": "key"},
+    {"calculate": "toNumber(datum.weight)", "as": "weight"}
+  ], 
+  "spec": {
+    "width": 240,
+    "height": 240,
+    "mark": "rect",
+    "encoding": {
+      "x": {"field": "key", "type": "ordinal"},
+      "y": {"field": "query", "type": "ordinal"},
+      "color": {
+        "field": "weight",
+        "type": "quantitative",
+        "scale": {"domain": [0, 1], "scheme": "viridis"}
+      },
+      "tooltip": [
+        {"field": "query", "type": "ordinal"},
+        {"field": "key", "type": "ordinal"},
+        {"field": "weight", "type": "quantitative", "format": ".3f"}
+      ]
+    }
+  }
+}

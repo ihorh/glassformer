@@ -23,12 +23,17 @@ stages:
     metrics:
       - ${runsdir}/${item.cfg}/summary.json:
           cache: false
-plots:
-  - loss:
-      x: step
-      y:
-        ${runsdir}/reversal/metrics.csv: [train_loss, eval_loss]
-  - accuracy:
-      x: step
-      y:
-        ${runsdir}/reversal/metrics.csv: [acc_dig, acc_seq]
+
+  analyze:
+    matrix: {cfg: "${cfgs}"}
+    cmd: uv run glassformer analyze ${runsdir}/${item.cfg}
+    deps:
+      - src/glassformer/analyze.py
+      - src/glassformer/config.py
+      - src/glassformer/model.py
+      - src/glassformer/task.py
+      - ${runsdir}/${item.cfg}/model.pt
+    plots:
+      - ${runsdir}/${item.cfg}/attention.csv:
+          cache: false
+          template: heatmap

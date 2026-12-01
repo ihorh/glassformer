@@ -62,3 +62,31 @@ stages:
       hash: md5
       md5: 9d30225114f688a02598b79deeb48378
       size: 129
+  analyze@reversal:
+    cmd: uv run glassformer analyze runs/reversal
+    deps:
+    - path: runs/reversal/model.pt
+      hash: md5
+      md5: 1453e386e034fea29486230cefb68e20
+      size: 79345
+    - path: src/glassformer/analyze.py
+      hash: md5
+      md5: 070c148b2eed6e37935ce80fc0ba500f
+      size: 1476
+    - path: src/glassformer/config.py
+      hash: md5
+      md5: 7382b5c16c7959c5d1073d368c74f351
+      size: 1753
+    - path: src/glassformer/model.py
+      hash: md5
+      md5: acd011e35039d170239b3635a539df8e
+      size: 9582
+    - path: src/glassformer/task.py
+      hash: md5
+      md5: 1e82304022430e9e0f387bee543e1c94
+      size: 2044
+    outs:
+    - path: runs/reversal/attention.csv
+      hash: md5
+      md5: 93499a778ff6783af297a3f3e8ace708
+      size: 2199
