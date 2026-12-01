@@ -7,7 +7,7 @@ from glassformer.task import ReversalTask
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from glassformer.model import Transformer
+    from glassformer.model import Transformer, TransformerOutput
 
 
 class ReversalTransformerApi:
@@ -20,7 +20,8 @@ class ReversalTransformerApi:
         tokens = torch.tensor([[*inp, ReversalTask.SEP_TOKEN]])
         with torch.no_grad():
             for _ in range(ReversalTask.INP_SEQ_LEN):
-                next_token = self._transformer(tokens).logits[:, -1].argmax(-1, keepdim=True)
+                out: TransformerOutput = self._transformer(tokens)
+                next_token = out.logits[:, -1].argmax(-1, keepdim=True)
                 tokens = torch.cat((tokens, next_token), dim=1)
         result = cast("Sequence[int]", tokens[0].tolist())  # pyright: ignore[reportUnknownMemberType]
         return result[ReversalTask.INP_SEQ_LEN + 1 :]
