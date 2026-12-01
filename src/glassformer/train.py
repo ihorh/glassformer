@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, TypedDict, cast
 import torch
 
 from glassformer.model import Transformer, TransformerOutput
-from glassformer.tasks import reversal
+from glassformer.task import get_task
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,7 +20,8 @@ def train(config: ModelTrainConfig, out_dir: Path) -> None:
     task_params = config.task_params
     model_params = config.model_params
     train_params = config.train_params
-    reversal.check_params(task_params)
+
+    task = get_task(task_params)
 
     batch_size = train_params.batch_size
     steps = train_params.steps
@@ -37,7 +38,7 @@ def train(config: ModelTrainConfig, out_dir: Path) -> None:
         weight_decay=train_params.weight_decay,
     )
 
-    eval_batch = reversal.sample_batch(1024, torch.Generator().manual_seed(train_params.seed + 1))
+    eval_batch = task.sample_batch(1024, torch.Generator().manual_seed(train_params.seed + 1))
 
     eval_result = _eval_transformer(transformer, eval_batch)
     jsonline = _metrics_record_line(0, None, eval_result)
@@ -49,7 +50,7 @@ def train(config: ModelTrainConfig, out_dir: Path) -> None:
         print(json.dumps(jsonline), file=stream)
 
         for i in range(1, steps + 1):
-            tokens, targets, loss_mask = reversal.sample_batch(batch_size, generator)
+            tokens, targets, loss_mask = task.sample_batch(batch_size, generator)
             result: TransformerOutput = transformer(tokens)
             logits = result.logits
             loss = torch.nn.functional.cross_entropy(logits[loss_mask], targets[loss_mask])

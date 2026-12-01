@@ -3,7 +3,8 @@ from typing import TYPE_CHECKING, Final
 import pytest
 import torch
 
-from glassformer.tasks.reversal import INP_SEQ_LEN, SEP_TOKEN, SEQ_LEN, sample_batch
+from glassformer.config import TaskParams
+from glassformer.task import ReversalTask
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -13,10 +14,26 @@ MANUAL_SEED: Final = 17
 TOKENS_ROW_IDX_1: Final[Sequence[int]] = (2, 5, 2, 9, 2, 2, 1, 3, 10, 3, 1, 2, 2, 9, 2, 5)
 
 
+INP_SEQ_LEN = ReversalTask.INP_SEQ_LEN
+SEP_TOKEN = ReversalTask.SEP_TOKEN
+SEQ_LEN = ReversalTask.SEQ_LEN
+
+
+@pytest.fixture
+def task() -> ReversalTask:
+    return ReversalTask(
+        TaskParams(
+            name="reversal",
+            vocab_size=ReversalTask.VOCAB_SIZE,
+            seq_len=ReversalTask.SEQ_LEN,
+        ),
+    )
+
+
 @pytest.mark.parametrize("batch_size", [7, 64])
-def test_sample_batch(batch_size: int):
+def test_sample_batch(batch_size: int, task: ReversalTask):
     generator = torch.Generator().manual_seed(MANUAL_SEED)
-    tokens, targets, masks = sample_batch(batch_size, generator)
+    tokens, targets, masks = task.sample_batch(batch_size, generator)
 
     # * Assert Shapes
     assert tokens.shape == (batch_size, SEQ_LEN)

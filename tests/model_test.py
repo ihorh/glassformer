@@ -26,6 +26,7 @@ def generator() -> torch.Generator:
 def model_config() -> ModelConfig:
     model_config = ModelConfig(
         task_params=TaskParams(
+            name="reversal",
             vocab_size=VOCAB_SIZE,
             seq_len=SEQ_LEN,
         ),

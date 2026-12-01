@@ -1,7 +1,9 @@
 import tomllib
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict
+
+type TaskName = Literal["reversal"]
 
 
 class ModelConfig(BaseModel):
@@ -72,5 +74,6 @@ class TaskParams(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    name: TaskName
     vocab_size: int
     seq_len: int
