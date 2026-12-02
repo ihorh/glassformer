@@ -14,14 +14,7 @@ def task() -> InductionTask:
     return InductionTask(TaskParams(name="induction", vocab_size=50, seq_len=48))
 
 
-@pytest.mark.parametrize(
-    "batch_size",
-    [
-        2,
-        # 7,
-        # 1024,
-    ],
-)
+@pytest.mark.parametrize("batch_size", [2, 7, 1024])
 @pytest.mark.default_generator(seed=SEED)
 def test_induction_task(task: InductionTask, task_batch: SampleBatch):
     """Test InductionTask.
