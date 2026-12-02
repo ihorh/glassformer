@@ -1,4 +1,4 @@
-from typing import Final, cast
+from typing import Final
 
 import pytest
 import torch
@@ -7,11 +7,17 @@ from glassformer.config import TaskParams
 from glassformer.task import InductionTask, SampleBatch
 
 SEED: Final = 19
+VOCAB_SIZE: Final = 50
 
 
 @pytest.fixture
-def task() -> InductionTask:
-    return InductionTask(TaskParams(name="induction", vocab_size=50, seq_len=48))
+def task_params() -> TaskParams:
+    return TaskParams(name="induction", vocab_size=VOCAB_SIZE, seq_len=48)
+
+
+@pytest.fixture
+def task(task_params: TaskParams) -> InductionTask:
+    return InductionTask(task_params)
 
 
 @pytest.mark.parametrize("batch_size", [2, 7, 1024])
@@ -42,8 +48,7 @@ def test_induction_task(task: InductionTask, task_batch: SampleBatch):
     # * segment must consist of unique tokens
     for row, start, length in zip(tokens, pref_len, segm_len, strict=True):
         segment = row[start : start + length]
-        unique = cast("torch.Tensor", segment.unique())  # pyright: ignore[reportUnknownMemberType]
-        assert unique.numel() == length
+        assert unique(segment).numel() == length
 
 
 @pytest.mark.parametrize(
@@ -56,3 +61,7 @@ def test_induction_task(task: InductionTask, task_batch: SampleBatch):
 def test_induction_bad_params(seq_len: int, vocab_size: int, pattern: str):
     with pytest.raises(ValueError, match=pattern):
         InductionTask(TaskParams(name="induction", vocab_size=vocab_size, seq_len=seq_len))
+
+
+def unique(tensor: torch.Tensor) -> torch.Tensor:
+    return tensor.unique()  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
