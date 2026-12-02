@@ -15,11 +15,10 @@ VOCAB_SIZE: Final = 15
 SEQ_LEN: Final = 10
 BATCH_SIZE: Final = 3
 
-
-@pytest.fixture(autouse=True)
-def generator() -> torch.Generator:
-    """Set manual generator seed globally."""
-    return torch.manual_seed(MANUAL_SEED)  # pyright: ignore[reportUnknownMemberType]
+pytestmark = [
+    pytest.mark.default_generator(seed=MANUAL_SEED),
+    pytest.mark.usefixtures("default_generator"),
+]
 
 
 @pytest.fixture(scope="module")

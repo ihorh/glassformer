@@ -60,6 +60,9 @@ venv = ".venv"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 log_format="%(levelname)s [%(filename)s]: %(message)s"
+markers = [
+    "default_generator(seed): seed the default torch generator for the marked test class",
+]
 
 [tool.rumdl]
 line-length = 80
