@@ -55,7 +55,10 @@ def test_induction_task(task: InductionTask, task_batch: SampleBatch):
 
 @pytest.mark.parametrize(
     ("seq_len", "vocab_size", "pattern"),
-    [(50, 15, "induction needs vocab_size >= 16"), (31, 50, "induction needs seq_len >= 32")],
+    [
+        (50, 15, "induction needs vocab_size >= 16"),
+        (31, 50, "induction needs seq_len >= 32"),
+    ],
 )
 def test_induction_bad_params(seq_len: int, vocab_size: int, pattern: str):
     with pytest.raises(ValueError, match=pattern):
