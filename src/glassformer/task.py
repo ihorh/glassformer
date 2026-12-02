@@ -14,10 +14,70 @@ def get_task(task_params: TaskParams) -> Task:
             return ReversalTask(task_params)
 
 
+type _size = torch.Size | list[int] | tuple[int, ...]  # noqa: PYI042
+
+
 class SampleBatch(NamedTuple):
     tokens: Tensor
     targets: Tensor
     loss_mask: Tensor
+
+    def is_valid_shape_and_dtypes(self, shape: _size) -> tuple[bool, str]:
+        """Validate correct shape and dtypes.
+
+        Roughly equivalent to the following code, but with descriptive error
+        messages:
+
+            assert batch.tokens.shape == shape
+            assert batch.targets.shape == shape
+            assert batch.loss_mask.shape == shape
+
+            assert batch.tokens.dtype == torch.long
+            assert batch.targets.dtype == torch.long
+            assert batch.loss_mask.dtype == torch.bool
+
+            assert torch.equal(batch.targets[:, :-1], batch.tokens[:, 1:])
+
+        Parameters
+        ----------
+        shape
+            The expected shape of `tokens`, `targets`, and `loss_mask`.
+
+        Returns
+        -------
+        valid : bool
+            Whether every check passed.
+        error_msg : str
+            Empty when valid. Otherwise one line per failed check.
+
+        Examples
+        --------
+        >>> valid, msg = batch.is_valid_shape_and_dtypes((batch_size, seq_len))
+        >>> assert valid, msg
+        """
+        tokens, targets, mask = self
+        lines: list[str] = []
+
+        if tokens.shape != shape:
+            lines.append(f"tokens shape {tuple(tokens.shape)}, want {tuple(shape)}")
+        if targets.shape != shape:
+            lines.append(f"targets shape {tuple(targets.shape)}, want {tuple(shape)}")
+        if mask.shape != shape:
+            lines.append(f"mask shape {tuple(mask.shape)}, want {tuple(shape)}")
+
+        if tokens.dtype != torch.long:
+            lines.append(f"tokens dtype {tokens.dtype}, want torch.long")
+        if targets.dtype != torch.long:
+            lines.append(f"targets dtype {targets.dtype}, want torch.long")
+        if mask.dtype != torch.bool:
+            lines.append(f"mask dtype {mask.dtype}, want torch.bool")
+
+        if not torch.equal(targets[:, :-1], tokens[:, 1:]):
+            lines.append("targets are not tokens shifted left by one")
+
+        if lines:
+            return False, "\n".join(lines)
+        return True, ""
 
 
 class Task(Protocol):

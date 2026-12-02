@@ -33,16 +33,13 @@ def task() -> ReversalTask:
 @pytest.mark.parametrize("batch_size", [7, 64])
 def test_sample_batch(batch_size: int, task: ReversalTask):
     generator = torch.Generator().manual_seed(MANUAL_SEED)
-    tokens, targets, masks = task.sample_batch(batch_size, generator)
+    batch = task.sample_batch(batch_size, generator)
+    tokens, targets, masks = batch
 
-    # * Assert Shapes
-    assert tokens.shape == (batch_size, SEQ_LEN)
-    assert targets.shape == (batch_size, SEQ_LEN)
-    assert masks.shape == (batch_size, SEQ_LEN)
-    # * Assert dtypes
-    assert tokens.dtype == torch.long
-    assert targets.dtype == torch.long
-    assert masks.dtype == torch.bool
+    # * Assert Shapes, dtypes, and the shift between tokens and targets
+    valid, error_msg = batch.is_valid_shape_and_dtypes((batch_size, SEQ_LEN))
+    assert valid, error_msg
+
     # * Assert Data
     #   - SEP_TOKEN at position INP_SEQ_LEN in tokens
     assert torch.equal(tokens[:, INP_SEQ_LEN], torch.full((batch_size,), SEP_TOKEN))
