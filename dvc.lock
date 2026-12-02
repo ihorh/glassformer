@@ -15,8 +15,8 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: 1e82304022430e9e0f387bee543e1c94
-      size: 2044
+      md5: 4d3871ad1ea8e1cf9a7de35554e3d581
+      size: 4161
     - path: src/glassformer/train.py
       hash: md5
       md5: 1e743430545d9bd9edc1615549e7fbf4
@@ -83,8 +83,8 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: 1e82304022430e9e0f387bee543e1c94
-      size: 2044
+      md5: 4d3871ad1ea8e1cf9a7de35554e3d581
+      size: 4161
     outs:
     - path: runs/reversal/attention.csv
       hash: md5
