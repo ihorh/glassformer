@@ -83,6 +83,9 @@ class SampleBatch(NamedTuple):
 class Task(Protocol):
     def sample_batch(self, batch_size: int, generator: Generator) -> SampleBatch: ...
 
+    @property
+    def task_params(self) -> TaskParams: ...
+
 
 @dataclass(frozen=True, slots=True)
 class BaseTask:

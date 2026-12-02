@@ -7,6 +7,8 @@ import torch
 if TYPE_CHECKING:
     from collections.abc import Generator
 
+    from glassformer.task import SampleBatch, Task
+
 log = logging.getLogger(__name__)
 
 
@@ -25,3 +27,11 @@ def default_generator(request: pytest.FixtureRequest) -> Generator[torch.Generat
     torch.set_rng_state(torch_state)
     if cuda_states is not None:
         torch.cuda.set_rng_state_all(cuda_states)
+
+
+@pytest.fixture
+def task_batch(task: Task, batch_size: int, default_generator: torch.Generator) -> SampleBatch:
+    batch = task.sample_batch(batch_size, default_generator)
+    valid, error_msg = batch.is_valid_shape_and_dtypes((batch_size, task.task_params.seq_len))
+    assert valid, error_msg
+    return batch

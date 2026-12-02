@@ -4,7 +4,7 @@ import pytest
 import torch
 
 from glassformer.config import TaskParams
-from glassformer.task import ReversalTask
+from glassformer.task import ReversalTask, SampleBatch
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -31,14 +31,9 @@ def task() -> ReversalTask:
 
 
 @pytest.mark.parametrize("batch_size", [7, 64])
-def test_sample_batch(batch_size: int, task: ReversalTask):
-    generator = torch.Generator().manual_seed(MANUAL_SEED)
-    batch = task.sample_batch(batch_size, generator)
-    tokens, targets, masks = batch
-
-    # * Assert Shapes, dtypes, and the shift between tokens and targets
-    valid, error_msg = batch.is_valid_shape_and_dtypes((batch_size, SEQ_LEN))
-    assert valid, error_msg
+@pytest.mark.default_generator(seed=MANUAL_SEED)
+def test_sample_batch(batch_size: int, task_batch: SampleBatch):
+    tokens, targets, masks = task_batch
 
     # * Assert Data
     #   - SEP_TOKEN at position INP_SEQ_LEN in tokens
