@@ -15,12 +15,12 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: cfdb2b44f324d5a9504c3c1b65a9b573
-      size: 6785
+      md5: e0738bd7af2c2d40cf9d0592d8025ecc
+      size: 7106
     - path: src/glassformer/train.py
       hash: md5
-      md5: 1e743430545d9bd9edc1615549e7fbf4
-      size: 4601
+      md5: 6ed636e2b5ceb647adf8c3d715c3992c
+      size: 5135
     params:
       config/reversal.toml:
         model_params:
@@ -48,27 +48,27 @@ stages:
       size: 261
     - path: runs/reversal/metrics.csv
       hash: md5
-      md5: 293f4c451936235bbfd91a25235f7ee2
-      size: 834
+      md5: 244d32a84b8d80d884900e068d6d8b44
+      size: 831
     - path: runs/reversal/metrics.jsonl
       hash: md5
-      md5: 51068974ea58510950d05e48b9e1af33
-      size: 1663
+      md5: a93884eedee5eb9005a3edb9325cbde4
+      size: 1660
     - path: runs/reversal/model.pt
       hash: md5
-      md5: 1453e386e034fea29486230cefb68e20
-      size: 79345
+      md5: 2fc3a4d8baf1a201c6a0fc0cfe8266f5
+      size: 78961
     - path: runs/reversal/summary.json
       hash: md5
-      md5: 9d30225114f688a02598b79deeb48378
-      size: 129
+      md5: e8fdef1bea3eb01dd4395572fcd7e2e2
+      size: 127
   analyze@reversal:
     cmd: uv run glassformer analyze runs/reversal
     deps:
     - path: runs/reversal/model.pt
       hash: md5
-      md5: 1453e386e034fea29486230cefb68e20
-      size: 79345
+      md5: 2fc3a4d8baf1a201c6a0fc0cfe8266f5
+      size: 78961
     - path: src/glassformer/analyze.py
       hash: md5
       md5: 070c148b2eed6e37935ce80fc0ba500f
@@ -83,10 +83,192 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: cfdb2b44f324d5a9504c3c1b65a9b573
-      size: 6785
+      md5: e0738bd7af2c2d40cf9d0592d8025ecc
+      size: 7106
     outs:
     - path: runs/reversal/attention.csv
       hash: md5
       md5: 93499a778ff6783af297a3f3e8ace708
       size: 2199
+  train@induction-2l:
+    cmd:
+    - uv run glassformer train config/induction-2l.toml runs/induction-2l
+    - uv run jsonl2csv < runs/induction-2l/metrics.jsonl > 
+      runs/induction-2l/metrics.csv
+    deps:
+    - path: src/glassformer/config.py
+      hash: md5
+      md5: 313a093b197731234af15e1181bcabcf
+      size: 1932
+    - path: src/glassformer/model.py
+      hash: md5
+      md5: acd011e35039d170239b3635a539df8e
+      size: 9582
+    - path: src/glassformer/task.py
+      hash: md5
+      md5: e0738bd7af2c2d40cf9d0592d8025ecc
+      size: 7106
+    - path: src/glassformer/train.py
+      hash: md5
+      md5: 6ed636e2b5ceb647adf8c3d715c3992c
+      size: 5135
+    params:
+      config/induction-2l.toml:
+        model_params:
+          n_layers: 2
+          n_heads: 1
+          d_model: 64
+          d_mlp: 256
+          use_mlp: false
+          use_layernorm: true
+        task_params:
+          name: induction
+          vocab_size: 50
+          seq_len: 48
+        train_params:
+          seed: 0
+          steps: 2500
+          batch_size: 128
+          lr: 0.001
+          weight_decay: 0.0
+          eval_every: 100
+    outs:
+    - path: runs/induction-2l/config.toml
+      hash: md5
+      md5: 4b9372e74a43d29735447fdc71028759
+      size: 265
+    - path: runs/induction-2l/metrics.csv
+      hash: md5
+      md5: 9ad5e8cca57854011d49840611658b15
+      size: 2627
+    - path: runs/induction-2l/metrics.jsonl
+      hash: md5
+      md5: 2f77dea796a1d90b07257c8f0f25533e
+      size: 4758
+    - path: runs/induction-2l/model.pt
+      hash: md5
+      md5: 7b248c4006c99797326f48a2242386ac
+      size: 174043
+    - path: runs/induction-2l/summary.json
+      hash: md5
+      md5: a4df6fd26dfc8f4bfa504de086c93c95
+      size: 152
+  train@induction-1l:
+    cmd:
+    - uv run glassformer train config/induction-1l.toml runs/induction-1l
+    - uv run jsonl2csv < runs/induction-1l/metrics.jsonl > 
+      runs/induction-1l/metrics.csv
+    deps:
+    - path: src/glassformer/config.py
+      hash: md5
+      md5: 313a093b197731234af15e1181bcabcf
+      size: 1932
+    - path: src/glassformer/model.py
+      hash: md5
+      md5: acd011e35039d170239b3635a539df8e
+      size: 9582
+    - path: src/glassformer/task.py
+      hash: md5
+      md5: e0738bd7af2c2d40cf9d0592d8025ecc
+      size: 7106
+    - path: src/glassformer/train.py
+      hash: md5
+      md5: 6ed636e2b5ceb647adf8c3d715c3992c
+      size: 5135
+    params:
+      config/induction-1l.toml:
+        model_params:
+          n_layers: 1
+          n_heads: 1
+          d_model: 64
+          d_mlp: 256
+          use_mlp: false
+          use_layernorm: true
+        task_params:
+          name: induction
+          vocab_size: 50
+          seq_len: 48
+        train_params:
+          seed: 0
+          steps: 2500
+          batch_size: 128
+          lr: 0.001
+          weight_decay: 0.0
+          eval_every: 100
+    outs:
+    - path: runs/induction-1l/config.toml
+      hash: md5
+      md5: fda758197322a584c9df2dc5f6ffeda7
+      size: 265
+    - path: runs/induction-1l/metrics.csv
+      hash: md5
+      md5: 6c16099263fd932cdccbac085f7a0658
+      size: 2530
+    - path: runs/induction-1l/metrics.jsonl
+      hash: md5
+      md5: 9072c03c2b33231d7f71be38179ce93e
+      size: 4661
+    - path: runs/induction-1l/model.pt
+      hash: md5
+      md5: 0b07977ba48aedbdc604702d0dba7514
+      size: 107121
+    - path: runs/induction-1l/summary.json
+      hash: md5
+      md5: 4ba525be0bb9ab0b01cb35213912016f
+      size: 148
+  analyze@induction-2l:
+    cmd: uv run glassformer analyze runs/induction-2l
+    deps:
+    - path: runs/induction-2l/model.pt
+      hash: md5
+      md5: 7b248c4006c99797326f48a2242386ac
+      size: 174043
+    - path: src/glassformer/analyze.py
+      hash: md5
+      md5: 070c148b2eed6e37935ce80fc0ba500f
+      size: 1476
+    - path: src/glassformer/config.py
+      hash: md5
+      md5: 313a093b197731234af15e1181bcabcf
+      size: 1932
+    - path: src/glassformer/model.py
+      hash: md5
+      md5: acd011e35039d170239b3635a539df8e
+      size: 9582
+    - path: src/glassformer/task.py
+      hash: md5
+      md5: e0738bd7af2c2d40cf9d0592d8025ecc
+      size: 7106
+    outs:
+    - path: runs/induction-2l/attention.csv
+      hash: md5
+      md5: 5cfc53fbadb7ab035884625fc2a52145
+      size: 39003
+  analyze@induction-1l:
+    cmd: uv run glassformer analyze runs/induction-1l
+    deps:
+    - path: runs/induction-1l/model.pt
+      hash: md5
+      md5: 0b07977ba48aedbdc604702d0dba7514
+      size: 107121
+    - path: src/glassformer/analyze.py
+      hash: md5
+      md5: 070c148b2eed6e37935ce80fc0ba500f
+      size: 1476
+    - path: src/glassformer/config.py
+      hash: md5
+      md5: 313a093b197731234af15e1181bcabcf
+      size: 1932
+    - path: src/glassformer/model.py
+      hash: md5
+      md5: acd011e35039d170239b3635a539df8e
+      size: 9582
+    - path: src/glassformer/task.py
+      hash: md5
+      md5: e0738bd7af2c2d40cf9d0592d8025ecc
+      size: 7106
+    outs:
+    - path: runs/induction-1l/attention.csv
+      hash: md5
+      md5: 900807ebfbda1d93ea983fe6ed0219ab
+      size: 20585

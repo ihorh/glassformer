@@ -1,0 +1,20 @@
+[task_params]
+name = "induction"
+vocab_size = 50
+seq_len = 48
+
+[model_params]
+n_layers = 2
+n_heads = 1
+d_model = 64
+d_mlp = 256
+use_mlp = false
+use_layernorm = true
+
+[train_params]
+seed = 0
+steps = 2500
+batch_size = 128
+lr = 1e-3
+weight_decay = 0.0
+eval_every = 100

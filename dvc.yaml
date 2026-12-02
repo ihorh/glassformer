@@ -1,5 +1,5 @@
 vars:
-  - cfgs: [reversal]
+  - cfgs: [reversal, induction-2l, induction-1l]
   - cfgdir: "config"
   - runsdir: "runs"
 stages:
