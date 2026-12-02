@@ -23,7 +23,7 @@ def task() -> InductionTask:
     ],
 )
 @pytest.mark.default_generator(seed=SEED)
-def test_induction_tast(task: InductionTask, task_batch: SampleBatch):
+def test_induction_task(task: InductionTask, task_batch: SampleBatch):
     """Test InductionTask.
 
     The mask covers the 2nd copy of the segment, minus its first token.
@@ -57,6 +57,6 @@ def test_induction_tast(task: InductionTask, task_batch: SampleBatch):
     ("seq_len", "vocab_size", "pattern"),
     [(50, 15, "induction needs vocab_size >= 16"), (31, 50, "induction needs seq_len >= 32")],
 )
-def test_induction_test_bad_params(seq_len: int, vocab_size: int, pattern: str):
+def test_induction_bad_params(seq_len: int, vocab_size: int, pattern: str):
     with pytest.raises(ValueError, match=pattern):
         InductionTask(TaskParams(name="induction", vocab_size=vocab_size, seq_len=seq_len))
