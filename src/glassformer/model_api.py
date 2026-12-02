@@ -50,4 +50,4 @@ class InductionTransformerApi:
                 out: TransformerOutput = self._transformer(tokens)
                 next_token = out.logits[:, -1].argmax(-1, keepdim=True)
                 tokens = torch.cat((tokens, next_token), dim=1)
-        return tokens[0, :].tolist() # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
+        return tokens[0, :].tolist()  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
