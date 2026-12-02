@@ -1,6 +1,6 @@
 import logging
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Final, NamedTuple, Protocol
+from typing import TYPE_CHECKING, ClassVar, Final, Literal, NamedTuple, Protocol
 
 import torch
 from torch import Generator, Tensor
@@ -11,12 +11,12 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-def get_task(task_params: TaskParams) -> Task:
+def get_task(task_params: TaskParams, to_device: Literal["cpu", "mps"] | None = None) -> Task:
     match task_params.name:
         case "reversal":
-            return ReversalTask(task_params)
+            return ReversalTask(task_params, to_device)
         case "induction":
-            return InductionTask(task_params)
+            return InductionTask(task_params, to_device)
 
 
 type _size = torch.Size | list[int] | tuple[int, ...]  # noqa: PYI042
@@ -26,6 +26,9 @@ class SampleBatch(NamedTuple):
     tokens: Tensor
     targets: Tensor
     loss_mask: Tensor
+
+    def to(self, device: Literal["cpu", "mps"] | None) -> SampleBatch:
+        return SampleBatch._make(t.to(device) for t in self) if device else self
 
     def is_valid_shape_and_dtypes(self, shape: _size) -> tuple[bool, str]:
         """Validate correct shape and dtypes.
@@ -95,6 +98,7 @@ class Task(Protocol):
 @dataclass(frozen=True, slots=True)
 class BaseTask:
     task_params: TaskParams
+    to_device: Literal["cpu", "mps"] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,7 +120,7 @@ class ReversalTask(BaseTask):
         targets = ss[:, 1 : self.SEQ_LEN + 1]
         masks = torch.zeros((batch_size, self.SEQ_LEN), dtype=torch.bool)
         masks[:, self.INP_SEQ_LEN :] = True
-        return SampleBatch(tokens, targets, masks)
+        return SampleBatch(tokens, targets, masks).to(self.to_device)
 
     @classmethod
     def _check_params(cls, task_params: TaskParams) -> None:
@@ -168,7 +172,7 @@ class InductionTask(BaseTask):
 
         query_offset = offset[:, :-1]
         loss_mask = (query_offset >= segm_len) & (query_offset < 2 * segm_len - 1)
-        return SampleBatch(seq[:, :-1], seq[:, 1:], loss_mask)
+        return SampleBatch(seq[:, :-1], seq[:, 1:], loss_mask).to(self.to_device)
 
     @classmethod
     def _check_params(cls, task_params: TaskParams) -> None:

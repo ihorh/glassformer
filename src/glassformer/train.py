@@ -3,10 +3,10 @@ import logging
 import shutil
 from dataclasses import dataclass
 from pathlib import Path  # noqa: TC003
-from typing import TypedDict, cast
+from typing import Literal, TypedDict, cast
 
 import torch
-from pydantic_settings import BaseSettings, CliPositionalArg
+from pydantic_settings import BaseSettings, CliPositionalArg, SettingsConfigDict
 
 from glassformer.config import ModelTrainConfig
 from glassformer.model import Transformer, TransformerOutput
@@ -16,22 +16,28 @@ log = logging.getLogger(__name__)
 
 
 class TrainCmd(BaseSettings):
+    model_config = SettingsConfigDict(env_prefix="GLASSFORMER_")
+
     params_file: CliPositionalArg[Path]
     out_dir: CliPositionalArg[Path]
+    device: Literal["cpu", "mps"] = "cpu"
 
     def cli_cmd(self) -> None:
+        if self.device == "mps" and not torch.backends.mps.is_available():
+            msg = "--device mps needs Apple silicon with an MPS-enabled torch build"
+            raise SystemExit(msg)
         config = ModelTrainConfig.model_validate_toml(self.params_file.read_text())
         self.out_dir.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(self.params_file, self.out_dir / "config.toml")
-        train(config, self.out_dir)
+        train(config, self.out_dir, self.device)
 
 
-def train(config: ModelTrainConfig, out_dir: Path) -> None:
+def train(config: ModelTrainConfig, out_dir: Path, device: Literal["cpu", "mps"]) -> None:
     task_params = config.task_params
     model_params = config.model_params
     train_params = config.train_params
 
-    task = get_task(task_params)
+    task = get_task(task_params, device)
 
     batch_size = train_params.batch_size
     steps = train_params.steps
@@ -40,7 +46,7 @@ def train(config: ModelTrainConfig, out_dir: Path) -> None:
 
     generator = torch.manual_seed(train_params.seed)  # pyright: ignore[reportUnknownMemberType]
 
-    transformer = Transformer(task_params, model_params)
+    transformer = Transformer(task_params, model_params).to(device)
 
     optimizer = torch.optim.AdamW(
         transformer.parameters(),
@@ -49,6 +55,8 @@ def train(config: ModelTrainConfig, out_dir: Path) -> None:
     )
 
     eval_batch = task.sample_batch(1024, torch.Generator().manual_seed(train_params.seed + 1))
+
+    log.info("model on %s, batch on %s", next(transformer.parameters()).device, eval_batch.tokens.device)
 
     eval_result = _eval_transformer(transformer, eval_batch)
     jsonline = _metrics_record_line(0, None, eval_result)
@@ -77,7 +85,7 @@ def train(config: ModelTrainConfig, out_dir: Path) -> None:
                 transformer.train()
 
     (out_dir / "summary.json").write_text(json.dumps(jsonline, indent=2) + "\n")
-    torch.save(transformer.state_dict(), out_dir / "model.pt")
+    torch.save({k: v.cpu() for k, v in transformer.state_dict().items()}, out_dir / "model.pt")
 
 
 class MetricsRecordLine(TypedDict):
