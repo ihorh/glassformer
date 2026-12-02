@@ -61,7 +61,7 @@ venv = ".venv"
 testpaths = ["tests"]
 log_format="%(levelname)s [%(filename)s]: %(message)s"
 markers = [
-    "default_generator(seed): seed the default torch generator for the marked test class",
+    "default_generator(seed): seed the default torch generator for the marked test, class, or module",
 ]
 
 [tool.rumdl]

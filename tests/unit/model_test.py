@@ -17,7 +17,7 @@ BATCH_SIZE: Final = 3
 
 pytestmark = [
     pytest.mark.default_generator(seed=MANUAL_SEED),
-    pytest.mark.usefixtures("default_generator"),
+    pytest.mark.usefixtures("module_generator"),
 ]
 
 

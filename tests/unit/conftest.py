@@ -12,8 +12,19 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 
-@pytest.fixture(scope="class")
+@pytest.fixture
 def default_generator(request: pytest.FixtureRequest) -> Generator[torch.Generator]:
+    """Seed the global torch generator for one test."""
+    yield from _seeded_global_generator(request)
+
+
+@pytest.fixture(scope="module")
+def module_generator(request: pytest.FixtureRequest) -> Generator[torch.Generator]:
+    """Seed the global torch generator once, for a whole module."""
+    yield from _seeded_global_generator(request)
+
+
+def _seeded_global_generator(request: pytest.FixtureRequest) -> Generator[torch.Generator]:
     marker = request.node.get_closest_marker("default_generator")
     seed = marker.kwargs.get("seed") if marker else None
 
