@@ -63,5 +63,42 @@ def test_induction_bad_params(seq_len: int, vocab_size: int, pattern: str):
         InductionTask(TaskParams(name="induction", vocab_size=vocab_size, seq_len=seq_len))
 
 
+SEEDS: Final = (
+    0x915A_D2A7_3A8E_C695,
+    0x899C_4EA9_5B4B_5C93,
+    0xB6D8_EC69_2E55_4453,
+)
+
+SEG_LEN_MIN: Final = InductionTask.SEG_LEN_MIN
+SEG_LEN_MAX: Final = InductionTask.SEG_LEN_MAX
+
+
+@pytest.mark.parametrize(
+    "batch_size",
+    [pytest.param(4096, marks=pytest.mark.default_generator(seed=s), id=f"seed{i}") for i, s in enumerate(SEEDS)],
+)
+def test_induction_covers_full_range(task_batch: SampleBatch, task_params: TaskParams):
+    tokens, targets, masks = task_batch
+
+    seq_len = task_params.seq_len
+    segm_len = masks.sum(dim=1) + 1
+    pref_len = masks.int().argmax(dim=1) - segm_len
+
+    assert torch.equal(unique(segm_len), torch.arange(SEG_LEN_MIN, SEG_LEN_MAX + 1))
+
+    for length in range(SEG_LEN_MIN, SEG_LEN_MAX + 1):
+        prefs = pref_len[segm_len == length]
+        max_pref_len = seq_len - 2 * length
+        # check only extreme prefix values
+        assert (prefs == 0).any().bool()
+        assert (prefs == max_pref_len).any().bool(), f"no max pref len for seg len {length}"
+
+    assert ((tokens >= 0) & (tokens < task_params.vocab_size)).all()
+    assert ((targets >= 0) & (targets < task_params.vocab_size)).all()
+
+    first_tokens = tokens.gather(1, pref_len.unsqueeze(1))
+    assert unique(first_tokens).numel() == task_params.vocab_size, "some tokens never start a segment"
+
+
 def unique(tensor: torch.Tensor) -> torch.Tensor:
     return tensor.unique()  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
