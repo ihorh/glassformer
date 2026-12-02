@@ -1,9 +1,14 @@
 import tomllib
-from typing import Literal, Self
+from typing import TYPE_CHECKING, Final, Literal, Self, get_args
 
 from pydantic import BaseModel, ConfigDict
 
-type TaskName = Literal["reversal"]
+if TYPE_CHECKING:
+    from collections.abc import Collection
+
+type TaskName = Literal["reversal", "induction"]
+
+TASK_NAMES: Final[Collection[TaskName]] = get_args(TaskName.__value__)
 
 
 class ModelConfig(BaseModel):

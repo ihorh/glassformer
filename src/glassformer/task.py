@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Final, NamedTuple, Protocol
 
@@ -7,11 +8,15 @@ from torch import Generator, Tensor
 if TYPE_CHECKING:
     from glassformer.config import TaskParams
 
+log = logging.getLogger(__name__)
+
 
 def get_task(task_params: TaskParams) -> Task:
     match task_params.name:
         case "reversal":
             return ReversalTask(task_params)
+        case "induction":
+            return InductionTask(task_params)
 
 
 type _size = torch.Size | list[int] | tuple[int, ...]  # noqa: PYI042
@@ -120,4 +125,56 @@ class ReversalTask(BaseTask):
             raise ValueError(msg)
         if task_params.seq_len != cls.SEQ_LEN:
             msg = f"reversal needs seq_len={cls.SEQ_LEN}, got {task_params.seq_len}"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True, slots=True)
+class InductionTask(BaseTask):
+    SEG_LEN_MIN: ClassVar[Final] = 4
+    SEG_LEN_MAX: ClassVar[Final] = 16
+
+    def __post_init__(self) -> None:
+        self._check_params(self.task_params)
+
+    def sample_batch(self, batch_size: int, generator: Generator) -> SampleBatch:
+        """Return (tokens, targets, loss_mask), each of shape (batch, seq_len).
+
+        Each row is random noise, a segment of distinct tokens, the same
+        segment again, and more noise. Segment and prefix lengths vary per row.
+        The mask selects the targets in the second copy, except its first
+        token, which nothing predicts.
+        """
+
+        def randint_per_row(high: Tensor, generator: Generator) -> Tensor:
+            """Draw one integer in [0, high) per row. High's shape (rows, 1)."""
+            return (torch.rand(high.shape, generator=generator) * high).long()
+
+        segm_len_min = self.SEG_LEN_MIN
+        segm_len_max = self.SEG_LEN_MAX
+        seq_len = self.task_params.seq_len
+        vocab_size = self.task_params.vocab_size
+
+        segm_len = torch.randint(segm_len_min, segm_len_max + 1, (batch_size, 1), generator=generator)
+        prefix_len = randint_per_row(seq_len - 2 * segm_len + 1, generator)
+        ws_ones = torch.ones(batch_size, vocab_size)
+        segments = torch.multinomial(ws_ones, segm_len_max, replacement=False, generator=generator)
+        noise = torch.randint(0, vocab_size, (batch_size, seq_len + 1), generator=generator)
+
+        # Each cell's distance from the start of its row's first copy,
+        # (batch, SEQ_LEN + 1).
+        offset = torch.arange(seq_len + 1) - prefix_len
+        in_copies = (offset >= 0) & (offset < 2 * segm_len)
+        seq = torch.where(in_copies, segments.gather(1, offset % segm_len), noise)
+
+        query_offset = offset[:, :-1]
+        loss_mask = (query_offset >= segm_len) & (query_offset < 2 * segm_len - 1)
+        return SampleBatch(seq[:, :-1], seq[:, 1:], loss_mask)
+
+    @classmethod
+    def _check_params(cls, task_params: TaskParams) -> None:
+        if task_params.seq_len < 2 * cls.SEG_LEN_MAX:
+            msg = f"induction needs seq_len >= {2 * cls.SEG_LEN_MAX}, got {task_params.seq_len}"
+            raise ValueError(msg)
+        if task_params.vocab_size < cls.SEG_LEN_MAX:
+            msg = f"induction needs vocab_size >= {cls.SEG_LEN_MAX}, got {task_params.vocab_size}"
             raise ValueError(msg)
