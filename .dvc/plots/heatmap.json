@@ -3,13 +3,20 @@
   "data": {"values": "<DVC_METRIC_DATA>"},
   "title": "<DVC_METRIC_TITLE>",
   "facet": {
-    "row": {"field": "layer", "type": "ordinal"},
-    "column": {"field": "head", "type": "ordinal"}
+    "row": {"field": "layer_head", "type": "ordinal", "title": null},
+    "column": {
+      "field": "group",
+      "type": "ordinal",
+      "title": null,
+      "sort": {"field": "row_number", "op": "min"}
+    }
   },
   "transform": [
+    {"window": [{"op": "row_number", "as": "row_number"}]},
     {"calculate": "toNumber(datum.query)", "as": "query"},
     {"calculate": "toNumber(datum.key)", "as": "key"},
-    {"calculate": "toNumber(datum.weight)", "as": "weight"}
+    {"calculate": "toNumber(datum.weight)", "as": "weight"},
+    {"calculate": "'layer ' + datum.layer + ', head ' + datum.head", "as": "layer_head"}
   ], 
   "spec": {
     "width": 240,

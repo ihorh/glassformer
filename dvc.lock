@@ -15,8 +15,8 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: e0738bd7af2c2d40cf9d0592d8025ecc
-      size: 7106
+      md5: db921fa07ea937df300ee457b5c1a452
+      size: 7519
     - path: src/glassformer/train.py
       hash: md5
       md5: 6ed636e2b5ceb647adf8c3d715c3992c
@@ -48,31 +48,31 @@ stages:
       size: 261
     - path: runs/reversal/metrics.csv
       hash: md5
-      md5: 244d32a84b8d80d884900e068d6d8b44
-      size: 831
+      md5: 293f4c451936235bbfd91a25235f7ee2
+      size: 834
     - path: runs/reversal/metrics.jsonl
       hash: md5
-      md5: a93884eedee5eb9005a3edb9325cbde4
-      size: 1660
+      md5: 51068974ea58510950d05e48b9e1af33
+      size: 1663
     - path: runs/reversal/model.pt
       hash: md5
-      md5: 2fc3a4d8baf1a201c6a0fc0cfe8266f5
+      md5: c5ab8bb67009ae552b59df19044c034d
       size: 78961
     - path: runs/reversal/summary.json
       hash: md5
-      md5: e8fdef1bea3eb01dd4395572fcd7e2e2
-      size: 127
+      md5: 9d30225114f688a02598b79deeb48378
+      size: 129
   analyze@reversal:
     cmd: uv run glassformer analyze runs/reversal
     deps:
     - path: runs/reversal/model.pt
       hash: md5
-      md5: 2fc3a4d8baf1a201c6a0fc0cfe8266f5
+      md5: c5ab8bb67009ae552b59df19044c034d
       size: 78961
     - path: src/glassformer/analyze.py
       hash: md5
-      md5: 070c148b2eed6e37935ce80fc0ba500f
-      size: 1476
+      md5: ae5be22d211ce0813b72a93ac8a90fb3
+      size: 2962
     - path: src/glassformer/config.py
       hash: md5
       md5: 313a093b197731234af15e1181bcabcf
@@ -83,13 +83,13 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: e0738bd7af2c2d40cf9d0592d8025ecc
-      size: 7106
+      md5: db921fa07ea937df300ee457b5c1a452
+      size: 7519
     outs:
     - path: runs/reversal/attention.csv
       hash: md5
-      md5: 93499a778ff6783af297a3f3e8ace708
-      size: 2199
+      md5: f3f62a0b7f442f683fafa6494055fa55
+      size: 2749
   train@induction-2l:
     cmd:
     - uv run glassformer train config/induction-2l.toml runs/induction-2l
@@ -106,8 +106,8 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: e0738bd7af2c2d40cf9d0592d8025ecc
-      size: 7106
+      md5: db921fa07ea937df300ee457b5c1a452
+      size: 7519
     - path: src/glassformer/train.py
       hash: md5
       md5: 6ed636e2b5ceb647adf8c3d715c3992c
@@ -169,8 +169,8 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: e0738bd7af2c2d40cf9d0592d8025ecc
-      size: 7106
+      md5: db921fa07ea937df300ee457b5c1a452
+      size: 7519
     - path: src/glassformer/train.py
       hash: md5
       md5: 6ed636e2b5ceb647adf8c3d715c3992c
@@ -225,8 +225,8 @@ stages:
       size: 174043
     - path: src/glassformer/analyze.py
       hash: md5
-      md5: 070c148b2eed6e37935ce80fc0ba500f
-      size: 1476
+      md5: ae5be22d211ce0813b72a93ac8a90fb3
+      size: 2962
     - path: src/glassformer/config.py
       hash: md5
       md5: 313a093b197731234af15e1181bcabcf
@@ -237,13 +237,13 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: e0738bd7af2c2d40cf9d0592d8025ecc
-      size: 7106
+      md5: db921fa07ea937df300ee457b5c1a452
+      size: 7519
     outs:
     - path: runs/induction-2l/attention.csv
       hash: md5
-      md5: 5cfc53fbadb7ab035884625fc2a52145
-      size: 39003
+      md5: 5ab1a03b346feb3d2be6974f7311265b
+      size: 214439
   analyze@induction-1l:
     cmd: uv run glassformer analyze runs/induction-1l
     deps:
@@ -253,8 +253,8 @@ stages:
       size: 107121
     - path: src/glassformer/analyze.py
       hash: md5
-      md5: 070c148b2eed6e37935ce80fc0ba500f
-      size: 1476
+      md5: ae5be22d211ce0813b72a93ac8a90fb3
+      size: 2962
     - path: src/glassformer/config.py
       hash: md5
       md5: 313a093b197731234af15e1181bcabcf
@@ -265,10 +265,10 @@ stages:
       size: 9582
     - path: src/glassformer/task.py
       hash: md5
-      md5: e0738bd7af2c2d40cf9d0592d8025ecc
-      size: 7106
+      md5: db921fa07ea937df300ee457b5c1a452
+      size: 7519
     outs:
     - path: runs/induction-1l/attention.csv
       hash: md5
-      md5: 900807ebfbda1d93ea983fe6ed0219ab
-      size: 20585
+      md5: 353a2af4c9c43aa5342369c28b161d0a
+      size: 111642

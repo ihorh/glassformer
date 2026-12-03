@@ -140,7 +140,14 @@ class InductionTask(BaseTask):
     def __post_init__(self) -> None:
         self._check_params(self.task_params)
 
-    def sample_batch(self, batch_size: int, generator: Generator) -> SampleBatch:
+    def sample_batch(
+        self,
+        batch_size: int,
+        generator: Generator,
+        *,
+        fixed_prefix_length: int | None = None,
+        fixed_segment_length: int | None = None,
+    ) -> SampleBatch:
         """Return (tokens, targets, loss_mask), each of shape (batch, seq_len).
 
         Each row is random noise, a segment of distinct tokens, the same
@@ -158,8 +165,16 @@ class InductionTask(BaseTask):
         seq_len = self.task_params.seq_len
         vocab_size = self.task_params.vocab_size
 
-        segm_len = torch.randint(segm_len_min, segm_len_max + 1, (batch_size, 1), generator=generator)
-        prefix_len = randint_per_row(seq_len - 2 * segm_len + 1, generator)
+        if fixed_segment_length is not None:
+            segm_len = torch.full((batch_size, 1), fixed_segment_length)
+        else:
+            segm_len = torch.randint(segm_len_min, segm_len_max + 1, (batch_size, 1), generator=generator)
+
+        if fixed_prefix_length is not None:
+            prefix_len = torch.full((batch_size, 1), fixed_prefix_length)
+        else:
+            prefix_len = randint_per_row(seq_len - 2 * segm_len + 1, generator)
+
         ws_ones = torch.ones(batch_size, vocab_size)
         segments = torch.multinomial(ws_ones, segm_len_max, replacement=False, generator=generator)
         noise = torch.randint(0, vocab_size, (batch_size, seq_len + 1), generator=generator)
