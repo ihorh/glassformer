@@ -41,8 +41,14 @@ PAGES: Final = {
         st.Page(partial(show_markdown, "page_00_intro.md"), title=f"Overview · {APP_TITLE}", default=True),
     ],
     # * 1x
-    "The Model": [
-        st.Page("pages/page_10_vocabulary.py", title="Tokens and Vocabulary", url_path="tokens-and-vocabulary"),
+    "The Reversal Model": [
+        st.Page(
+            partial(show_markdown, "page_10_how_small.md"),
+            title="How Small Can a Transformer Be?",
+            url_path="how-small",
+        ),
+        st.Page(partial(show_markdown, "page_11_one_pass.md"), title="One Pass through the Model", url_path="one-pass"),
+        st.Page("pages/page_13_vocabulary.py", title="Tokens and Vocabulary", url_path="tokens-and-vocabulary"),
     ],
     # * 8x
     "Appendices": [
@@ -60,6 +66,8 @@ pg.run()
 # * ========================================
 # * Previous and next links
 # * ========================================
+
+st.divider()
 
 page_order = [page for section in PAGES.values() for page in section]
 page_index = next(i for i, page in enumerate(page_order) if page.url_path == pg.url_path)
