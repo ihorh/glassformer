@@ -2,14 +2,13 @@
 
 ## Transformer Essentials
 
-Train a small transformer to write eight digits backwards, then look inside it.
-To write each digit, the model looks back at the input digit in the mirror
-position and nearly ignores the rest. Nobody wrote that rule into the model. It
-learned the rule from examples.
+When a small transformer learns to write eight digits backwards, it does so in
+the obvious way. To write each digit, it looks at the input digit in the mirror
+position and mostly ignores the others.
 
-This book does the same for three tasks. Each has a solution we know in
-advance, so after training we can check whether the model uses that solution,
-not only whether its answers are right. A laptop trains each model in minutes.
+In this book we train small transformers on three tasks like this one. We know
+a solution to each task in advance, so after training we can look inside the
+model and check whether it found that solution.
 
 ### The Three Tasks
 
