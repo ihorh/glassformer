@@ -14,6 +14,9 @@ The training curves and attention patterns of the committed runs are charted
 at <https://ihorh.github.io/glassformer/>. CI rebuilds that page on every push
 to `main`.
 
+The explainer app at <https://glassformer.streamlit.app> walks through the
+model and what it learns as a short book. Its source is in `apps/streamlit/`.
+
 ## Development
 
 You need [uv](https://docs.astral.sh/uv/). It installs the Python version
