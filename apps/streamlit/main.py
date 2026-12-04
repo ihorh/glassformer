@@ -89,7 +89,10 @@ if page_index + 1 < len(page_order):
 # * ========================================
 
 LICENSE_NOTE_SHORT: Final[str] = f"&copy; 2026 Ihor H. · [See README.md]({GITHUB_README_URL})"
-LICENSE_NOTE_LONG: Final[str] = "&copy; 2026 Ihor H. · Code licensed under MIT · Article text licensed under CC BY 4.0"
+LICENSE_NOTE_LONG: Final[str] = (
+    "&copy; 2026 Ihor H. · Code licensed under MIT · Article text licensed under CC BY 4.0"
+    " · The glassformer logo: all rights reserved"
+)
 
 with st.sidebar.container(key="sidebar_bottom"):
     st.divider()
