@@ -2,9 +2,18 @@ from typing import Final
 
 import streamlit as st
 
+import design
 from config import GITHUB_README_URL, GITHUB_REPO_URL
 
 APP_TITLE: Final[str] = "glassformer"
+
+theme = st.context.theme.type or "dark"
+st.set_page_config(page_icon=design.FAVICON_PATH)
+st.logo(
+    design.themed_svg(design.LOCKUP_PATH, theme),
+    size="large",
+    icon_image=design.themed_svg(design.MARK_PATH, theme),
+)
 
 
 pg = st.navigation(

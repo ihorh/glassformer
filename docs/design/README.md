@@ -22,8 +22,16 @@ along the pane's edge.
 - [glassformer-mark-small.svg](glassformer-mark-small.svg) cuts the cells to
   3 by 3. It's an alternative for a small size, such as a browser tab, picked
   case by case.
-- Both files switch the pane with the reader's color scheme: `#30363d` on light
-  pages, and `#0d1117` on dark pages or when the scheme is unknown.
+- [glassformer-lockup.svg](glassformer-lockup.svg) sets the name beside the
+  mark, in Inter at weight 700 with tracking of -0.03em, drawn as outlines so
+  that it needs no font. The app's sidebar shows it.
+- [glassformer-favicon.png](glassformer-favicon.png) is the full mark at 64 by
+  64 px with the dark pane, for the browser tab. Every browser shows a PNG
+  favicon, and not every browser shows an SVG one.
+- All three files switch the pane with the reader's color scheme: `#30363d` on
+  light pages, and `#0d1117` on dark pages or when the scheme is unknown.
+  The lockup's name switches the same way, between the light and dark `ink`.
+- Safari ignores the switch inside an image and always shows the dark colors.
 - Never recolor the mark beyond these two panes, and never draw it without its
   frame.
 - The mark is under no open license. See the License section of the
@@ -82,6 +90,20 @@ again, run this from the repository's root, with Chrome installed:
 Some of these values are copied into other files. When one changes here,
 change it there too:
 
-- the two mark files, which hold the frame, pane, and cell colors;
+- the three mark files, which hold the frame, pane, and cell colors, and the
+  lockup's `ink`;
+- `apps/streamlit/design.py`, which holds both panes and both `ink` colors for
+  the app's copies;
 - `social-preview.html`, which holds the mark and the dark `bg`, `ink`, and
-  `muted`, and the PNG rendered from it.
+  `muted`, and the PNG rendered from it;
+- `glassformer-favicon.png`, rendered from the mark.
+
+To render the favicon again, run this from the repository's root:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+  --hide-scrollbars --force-device-scale-factor=1 --window-size=64,64 \
+  --blink-settings=preferredColorScheme=0 \
+  --screenshot="$PWD/docs/design/glassformer-favicon.png" \
+  "file://$PWD/docs/design/glassformer-mark.svg"
+```
