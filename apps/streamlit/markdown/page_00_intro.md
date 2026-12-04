@@ -1,21 +1,15 @@
-import streamlit as st
+# glassformer
 
-from config import GITHUB_REPO_URL
+## Transformer Essentials
 
-st.title("glassformer")
-st.header("Transformer Essentials")
-
-"""
 Transformers are easier to understand when you can watch one work. This book
 builds a minimal transformer and trains it on toy tasks, small enough that a
 laptop finishes training in minutes. Each task has a solution we know in
 advance, so after training we can open the model and check whether it found
 that solution.
-"""
 
-st.subheader("Why Transformers")
+### Why Transformers
 
-"""
 Large language models such as GPT and Llama are transformers. The design comes
 from the 2017 paper
 [Attention Is All You Need](https://arxiv.org/abs/1706.03762). An LLM is built
@@ -30,11 +24,9 @@ The paper's transformer has two halves: an encoder that reads a sentence, and a
 decoder that writes its translation. Most of today's LLMs keep only the
 decoder, and so does this book. In a decoder-only model, each position sees
 only itself and the tokens before it, and the model predicts what comes next.
-"""
 
-st.subheader("The Three Tasks")
+### The Three Tasks
 
-"""
 - **Reversal.** The model writes its input backwards. To do that, each position
   has to look at its mirror position in the input.
 - **Induction.** The model continues a sequence that repeats, by copying what
@@ -42,11 +34,9 @@ st.subheader("The Three Tasks")
   layers can.
 - **Modular addition.** The model adds two numbers modulo a prime. This chapter
   is still to come.
-"""
 
-st.subheader("How to Read It")
+### How to Read It
 
-f"""
 Each page covers one idea, and later pages build on earlier ones, so read the
 pages in order the first time. The pages under **The Model** introduce the
 parts of a transformer: tokens, embeddings, attention, the MLP, and the
@@ -55,5 +45,4 @@ inside it.
 
 You need some Python and a rough idea of how a neural network trains, but you
 don't need to know transformers. The code, the training runs, and the tests
-are on [GitHub]({GITHUB_REPO_URL}).
-"""
+are on [GitHub](https://github.com/ihorh/glassformer).

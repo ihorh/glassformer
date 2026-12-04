@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Final
 
 import streamlit as st
@@ -6,6 +7,7 @@ import design
 from config import GITHUB_README_URL, GITHUB_REPO_URL
 
 APP_TITLE: Final[str] = "glassformer"
+MARKDOWN_DIR: Final[Path] = Path(__file__).parent / "markdown"
 
 theme = st.context.theme.type or "dark"
 st.set_page_config(page_icon=design.FAVICON_PATH)
@@ -16,30 +18,23 @@ st.logo(
 )
 
 
+def page_00_intro() -> None:
+    st.markdown((MARKDOWN_DIR / "page_00_intro.md").read_text(encoding="utf-8"))
+
+
 pg = st.navigation(
     {
         # * 0x
         "Introduction": [
-            st.Page(
-                "pages/page_00_intro.py",
-                title=f"Overview · {APP_TITLE}",
-                default=True,
-                url_path="/main",
-            ),
+            st.Page(page_00_intro, title=f"Overview · {APP_TITLE}", default=True),
         ],
         # * 1x
         "The Model": [
-            st.Page(
-                "pages/page_10_vocabulary.py",
-                title="Tokens and Vocabulary",
-            )
+            st.Page("pages/page_10_vocabulary.py", title="Tokens and Vocabulary"),
         ],
         # * 9x
         "Other": [
-            st.Page(
-                "pages/page_90_placeholder.py",
-                title="About",
-            )
+            st.Page("pages/page_90_placeholder.py", title="About"),
         ],
     }
 )
