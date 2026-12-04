@@ -14,7 +14,6 @@ if TYPE_CHECKING:
 RUN_DIR: Final[Path] = Path(__file__).parents[3] / "runs" / "reversal"
 N_DIGITS: Final[int] = ReversalTask.INP_SEQ_LEN
 DIGITS_PATTERN: Final = re.compile(rf"( *[0-9]){{{N_DIGITS}}} *")
-INPUT_ERROR: Final[str] = "Type eight digits, such as '4 7 1 9 2 8 3 5'."
 
 
 @st.cache_resource
@@ -37,16 +36,17 @@ def digits_input(*, input_key: str, default: str) -> list[int] | None:
         if digits is not None:
             st.session_state[input_key] = " ".join(map(str, digits))
 
+    input_error = f"Type eight digits, such as '{default}'."
     st.session_state.setdefault(input_key, default)
     text = st.text_input(
         "Eight digits",
         key=input_key,
-        validate=(f"^{DIGITS_PATTERN.pattern}$", INPUT_ERROR),
+        validate=(f"^{DIGITS_PATTERN.pattern}$", input_error),
         on_change=space_digits,
     )
     digits = parse_digits(text or "")
     if digits is None:
-        st.error(INPUT_ERROR)
+        st.error(input_error)
     return digits
 
 
