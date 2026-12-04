@@ -1,3 +1,5 @@
+import re
+from functools import partial
 from pathlib import Path
 from typing import Final
 
@@ -9,6 +11,10 @@ from config import GITHUB_README_URL, GITHUB_REPO_URL
 APP_TITLE: Final[str] = "glassformer"
 MARKDOWN_DIR: Final[Path] = Path(__file__).parent / "markdown"
 
+# A Markdown link to one of the app's pages, such as
+# [How LLMs Differ](/how-llms-differ). Links to other sites never match.
+APP_LINK: Final = re.compile(r"\[([^\]]+)\]\((/[a-z0-9-]+)\)")
+
 theme = st.context.theme.type or "dark"
 st.set_page_config(page_icon=design.FAVICON_PATH)
 st.logo(
@@ -18,28 +24,54 @@ st.logo(
 )
 
 
-def page_00_intro() -> None:
-    st.markdown((MARKDOWN_DIR / "page_00_intro.md").read_text(encoding="utf-8"))
+def show_markdown(name: str) -> None:
+    """Show a Markdown file from `MARKDOWN_DIR`, with app links in the same tab.
+
+    `st.markdown` opens every link in a new tab, so links to the app's own
+    pages become HTML links with `target="_self"`.
+    """
+    text = (MARKDOWN_DIR / name).read_text(encoding="utf-8")
+    text = APP_LINK.sub(r'<a href="\2" target="_self">\1</a>', text)
+    st.markdown(text, unsafe_allow_html=True)
 
 
-pg = st.navigation(
-    {
-        # * 0x
-        "Introduction": [
-            st.Page(page_00_intro, title=f"Overview · {APP_TITLE}", default=True),
-        ],
-        # * 1x
-        "The Model": [
-            st.Page("pages/page_10_vocabulary.py", title="Tokens and Vocabulary"),
-        ],
-        # * 9x
-        "Other": [
-            st.Page("pages/page_90_placeholder.py", title="About"),
-        ],
-    }
-)
+PAGES: Final = {
+    # * 0x
+    "Introduction": [
+        st.Page(partial(show_markdown, "page_00_intro.md"), title=f"Overview · {APP_TITLE}", default=True),
+    ],
+    # * 1x
+    "The Model": [
+        st.Page("pages/page_10_vocabulary.py", title="Tokens and Vocabulary", url_path="tokens-and-vocabulary"),
+    ],
+    # * 8x
+    "Appendices": [
+        st.Page(partial(show_markdown, "page_80_llms.md"), title="How LLMs Differ", url_path="how-llms-differ"),
+    ],
+    # * 9x
+    "Other": [
+        st.Page("pages/page_90_placeholder.py", title="About", url_path="about"),
+    ],
+}
 
+pg = st.navigation(PAGES)
 pg.run()
+
+# * ========================================
+# * Previous and next links
+# * ========================================
+
+page_order = [page for section in PAGES.values() for page in section]
+page_index = next(i for i, page in enumerate(page_order) if page.url_path == pg.url_path)
+
+col_prev, col_next = st.columns(2)
+if page_index > 0:
+    prev_page = page_order[page_index - 1]
+    col_prev.page_link(prev_page, label=prev_page.title, icon=":material/arrow_back:")
+if page_index + 1 < len(page_order):
+    next_page = page_order[page_index + 1]
+    with col_next.container(horizontal_alignment="right"):
+        st.page_link(next_page, label=next_page.title, icon=":material/arrow_forward:", icon_position="right")
 
 # * ========================================
 # * Footers
