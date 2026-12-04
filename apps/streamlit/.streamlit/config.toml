@@ -1,0 +1,17 @@
+# The accent colors from docs/design/README.md, for links and controls, and a
+# faint tint of the accent for the sidebar. Every other setting keeps
+# Streamlit's default theme.
+
+[theme.light]
+primaryColor = "#5366c0"
+linkColor = "#5366c0"
+
+[theme.dark]
+primaryColor = "#7a90ee"
+linkColor = "#7a90ee"
+
+[theme.light.sidebar]
+backgroundColor = "#f2f4fd"
+
+[theme.dark.sidebar]
+backgroundColor = "#191e2c"

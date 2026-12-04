@@ -2,7 +2,8 @@
 
 glassformer is a short book about a minimal transformer. Its look is plain:
 a dark or light ground, one violet accent, and the colors of the mark as the
-only ornament. The app keeps Streamlit's default theme. This guide covers
+only ornament. The app keeps Streamlit's default theme, except that links and
+controls take the accent and the sidebar a faint tint of it. This guide covers
 what we draw ourselves: the mark, the social preview, and diagrams.
 
 ## The Name
@@ -94,6 +95,8 @@ change it there too:
   lockup's `ink`;
 - `apps/streamlit/design.py`, which holds both panes and both `ink` colors for
   the app's copies;
+- `apps/streamlit/.streamlit/config.toml`, which holds both accents and
+  the sidebar's tints;
 - `social-preview.html`, which holds the mark and the dark `bg`, `ink`, and
   `muted`, and the PNG rendered from it;
 - `glassformer-favicon.png`, rendered from the mark.
