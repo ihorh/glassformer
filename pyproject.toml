@@ -25,7 +25,18 @@ requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["dvc>=3.67.1", "pyright==1.1.414", "pytest>=9.1.1"]
+app = [
+    "streamlit>=1.68.0",
+]
+dev = [
+    "dvc>=3.67.1",
+    "pyright==1.1.414",
+    "pytest>=9.1.1",
+    "watchdog>=7.1.1",
+]
+
+[tool.uv]
+default-groups = ["dev", "app"]
 
 [project.scripts]
 glassformer = "glassformer.main:main"
@@ -33,6 +44,7 @@ jsonl2csv = "glassformer.tools.jsonl2csv:main"
 
 [tool.ruff]
 line-length = 120
+src = ["src", "apps/streamlit"]
 
 [tool.ruff.lint]
 select = ["ALL"]
@@ -56,6 +68,12 @@ convention = "numpy"
 typeCheckingMode = "strict"
 venvPath = "."
 venv = ".venv"
+
+[[tool.pyright.executionEnvironments]]
+root = "apps/streamlit"
+
+[[tool.pyright.executionEnvironments]]
+root = "src"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
