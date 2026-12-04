@@ -2,7 +2,7 @@ import streamlit as st
 
 from config import GITHUB_REPO_URL
 
-st.title("Glassformer")
+st.title("glassformer")
 st.header("Transformer Essentials")
 
 """

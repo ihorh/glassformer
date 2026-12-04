@@ -4,7 +4,7 @@ import streamlit as st
 
 from config import GITHUB_README_URL, GITHUB_REPO_URL
 
-APP_TITLE: Final[str] = "Glassformer"
+APP_TITLE: Final[str] = "glassformer"
 
 
 pg = st.navigation(
