@@ -4,7 +4,7 @@
 
 When a small transformer learns to write eight digits backwards, it does so in
 the obvious way. To write each digit, it looks at the input digit in the mirror
-position and mostly ignores the others.
+position.
 
 In this book we train small transformers on three tasks like this one. We know
 a solution to each task in advance, so after training we can look inside the
