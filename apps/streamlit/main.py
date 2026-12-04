@@ -54,6 +54,7 @@ PAGES: Final = {
     # * 8x
     "Appendices": [
         st.Page(partial(show_markdown, "page_80_llms.md"), title="How LLMs Differ", url_path="how-llms-differ"),
+        st.Page(partial(show_markdown, "page_81_batches.md"), title="Batches", url_path="batches"),
     ],
     # * 9x
     "Other": [
