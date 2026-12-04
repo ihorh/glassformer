@@ -9,7 +9,7 @@ import design
 from config import GITHUB_README_URL, GITHUB_REPO_URL
 
 APP_TITLE: Final[str] = "glassformer"
-MARKDOWN_DIR: Final[Path] = Path(__file__).parent / "markdown"
+PAGES_DIR: Final[Path] = Path(__file__).parent / "pages"
 
 # A Markdown link to one of the app's pages, such as
 # [How LLMs Differ](/how-llms-differ). Links to other sites never match.
@@ -25,12 +25,12 @@ st.logo(
 
 
 def show_markdown(name: str) -> None:
-    """Show a Markdown file from `MARKDOWN_DIR`, with app links in the same tab.
+    """Show a Markdown file from `PAGES_DIR`, with app links in the same tab.
 
     `st.markdown` opens every link in a new tab, so links to the app's own
     pages become HTML links with `target="_self"`.
     """
-    text = (MARKDOWN_DIR / name).read_text(encoding="utf-8")
+    text = (PAGES_DIR / name).read_text(encoding="utf-8")
     text = APP_LINK.sub(r'<a href="\2" target="_self">\1</a>', text)
     st.markdown(text, unsafe_allow_html=True)
 

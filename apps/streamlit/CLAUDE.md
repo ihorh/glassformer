@@ -4,9 +4,8 @@ This app is a short book on transformers. Its readers know some Python and
 roughly how a neural network trains, but not transformers.
 
 Load the `jstyle:write` skill before you write or edit any text a reader sees
-here, such as the pages in `markdown/`, the titles, captions, and prose in
-`pages/`, and the footer in `main.py`. Follow all of its steps, the cold read
-included.
+here, such as the text of every page in `pages/`, Markdown or Python, and the
+footer in `main.py`. Follow all of its steps, the cold read included.
 
 Structure is welcome here: bullet points, bold lead-ins, and now and then a
 table.
