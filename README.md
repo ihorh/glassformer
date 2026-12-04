@@ -42,6 +42,10 @@ request, and also checks the width of `LICENSE` and any `.txt` file.
 
 Copyright © 2026 Ihor H.
 
+The glassformer mark, in any file that holds it, and the social preview are
+under no open license. All rights to them are reserved. The rest of the
+repository is under two open licenses.
+
 The text and the diagrams are under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see
 [LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt). Everything else, the code

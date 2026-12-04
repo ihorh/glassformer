@@ -23,8 +23,9 @@ report instead of silencing it.
 
 ## Licenses and Disclaimer
 
-The License section of the README decides what falls under CC BY 4.0, which is
-the prose and the diagrams. Everything else, the code included, is under MIT.
+The License section of the README decides what falls under which license. The
+mark and the social preview are reserved, the prose and the diagrams are under
+CC BY 4.0, and everything else, the code included, is under MIT.
 These files repeat parts of that, so keep them in step:
 
 - `LICENSE` holds the MIT text and the copyright line.
