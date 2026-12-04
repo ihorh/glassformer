@@ -34,3 +34,6 @@ The model learned the rest during training.
 | Attention | Attention works out where in the input to look for the next digit. |
 | Unembedding | Every digit, and the separator too, gets a score for how likely it is to come next. |
 | Pick | The token with the highest score at the last position is the next digit. |
+
+Next, we run the trained model on the input `4 7 1 9 2 8 3 5` and watch it pick
+each digit.
