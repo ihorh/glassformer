@@ -37,4 +37,20 @@ request, and also checks the width of `LICENSE` and any `.txt` file.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Copyright © 2026 Ihor H.
+
+The text and the diagrams are under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see
+[LICENSE-CC-BY-4.0.txt](LICENSE-CC-BY-4.0.txt). Everything else, the code
+included, is under the MIT License; see [LICENSE](LICENSE).
+
+The text and the diagrams are:
+
+- the Markdown documentation;
+- the diagrams in `docs/`;
+- the article text that the explainer app in `apps/streamlit/` shows, even
+  where it sits in a Python file.
+
+Code is under MIT wherever it sits. That includes comments, docstrings, and the
+code samples that the docs and the app show. To credit the text, name Ihor H.
+and link to this repository.
