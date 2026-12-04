@@ -22,6 +22,7 @@ st.logo(
     size="large",
     icon_image=design.themed_svg(design.MARK_PATH, theme),
 )
+st.html(design.BOX_STYLES)
 
 
 def show_markdown(name: str) -> None:

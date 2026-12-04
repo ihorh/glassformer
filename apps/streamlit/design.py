@@ -20,3 +20,24 @@ def themed_svg(path: Path, theme: Literal["light", "dark"]) -> str:
     style = _LIGHT_STYLE if theme == "light" else _DARK_STYLE
     svg = path.read_text(encoding="utf-8")
     return re.sub(r"<style>.*?</style>", style, svg, count=1, flags=re.DOTALL)
+
+
+# Styles for boxes on any page, picked by the container's key: a key that
+# starts with "lines-" gets a gray tint, for notes that walk through code line
+# by line, and one that starts with "note-" gets a bar in the app's accent. A
+# plain bordered container, such as a code output box, keeps Streamlit's style.
+BOX_STYLES: Final[str] = """
+<style>
+[class*="st-key-lines-"] {
+    background: rgba(128, 128, 128, 0.07);
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+[class*="st-key-note-"] {
+    background: rgba(122, 144, 238, 0.08);
+    border-left: 4px solid #7a90ee;
+    border-radius: 0.25rem;
+    padding: 1rem;
+}
+</style>
+"""
