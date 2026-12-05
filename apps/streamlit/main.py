@@ -50,6 +50,7 @@ PAGES: Final = {
         ),
         st.Page(partial(show_markdown, "page_11_one_pass.md"), title="One Pass through the Model", url_path="one-pass"),
         st.Page("pages/page_12_run.py", title="Running the Model", url_path="running-the-model"),
+        st.Page("pages/page_13_where_it_looks.py", title="Where the Model Looks", url_path="where-the-model-looks"),
         st.Page("pages/page_14_embeddings.py", title="Embeddings", url_path="embeddings"),
     ],
     # * 8x
