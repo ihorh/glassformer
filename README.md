@@ -38,6 +38,14 @@ Code wraps at 120. Ruff checks comments and docstrings, and rumdl checks
 Markdown. CI runs these checks on every push to `main` and on every pull
 request, and also checks the width of `LICENSE` and any `.txt` file.
 
+To run the explainer app on your machine:
+
+```sh
+uv run streamlit run apps/streamlit/main.py
+```
+
+Streamlit opens the app in your browser and prints its local address.
+
 ## License
 
 Copyright © 2026 Ihor H.

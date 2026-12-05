@@ -1,15 +1,17 @@
 # Explainer App
 
-This app is a short book on transformers. Its readers know some Python and
-roughly how a neural network trains, but not transformers.
+@README.md
+@CONTRIBUTING.md
 
 Load the `jstyle:write` skill before you write or edit any text a reader sees
 here, such as the text of every page in `pages/`, Markdown or Python, and the
 footer in `main.py`. Follow all of its steps, the cold read included.
 
-Structure is welcome here: bullet points, bold lead-ins, and now and then a
-table.
+## Skills on the Maintainer's Computer
 
-Link to another page of the app as `[How LLMs Differ](/how-llms-differ)`, with
-the address from the page's `url_path` in `main.py`. Only links in this form
-open in the same tab.
+Two skills hold the process for writing this book and the style for its copy.
+They exist only on the maintainer's computer, as
+`~/.claude/skills/wip-book-process/SKILL.md` and
+`~/.claude/skills/wip-copywriting/SKILL.md`. Where they exist, read both
+before you write or revise a page, and follow them. Elsewhere, the files here
+are the whole guide.
