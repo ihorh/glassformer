@@ -50,12 +50,16 @@ PAGES: Final = {
         ),
         st.Page(partial(show_markdown, "page_11_one_pass.md"), title="One Pass through the Model", url_path="one-pass"),
         st.Page("pages/page_12_run.py", title="Running the Model", url_path="running-the-model"),
-        st.Page("pages/page_13_vocabulary.py", title="Tokens and Vocabulary", url_path="tokens-and-vocabulary"),
+        st.Page("pages/page_13_where_it_looks.py", title="Where the Model Looks", url_path="where-the-model-looks"),
+        st.Page("pages/page_14_embeddings.py", title="Embeddings", url_path="embeddings"),
     ],
     # * 8x
     "Appendices": [
         st.Page(partial(show_markdown, "page_80_llms.md"), title="How LLMs Differ", url_path="how-llms-differ"),
         st.Page(partial(show_markdown, "page_81_batches.md"), title="Batches", url_path="batches"),
+        st.Page(
+            partial(show_markdown, "page_82_reading_a_model.md"), title="Reading a Model", url_path="reading-a-model"
+        ),
     ],
     # * 9x
     "Other": [
