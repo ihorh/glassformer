@@ -244,12 +244,21 @@ How to read the matrix:
 - **A row** holds the set of weights for one index, so it shows where the
   model looks from that index. **A column** is an index the model can look at.
 - **The last eight rows** are the grid from the eight passes, cell for cell.
+- **The empty triangle** above the diagonal comes from a rule built into the
+  model: from each index, it looks only at that index and the ones before it.
 - **The first eight rows** are the sets for the input digits, and they follow
   no clear pattern. From index 0, the model can look only at index 0, so the
   first row's one weight is 1.
-- **The empty triangle** above the diagonal comes from a rule built into the
-  model: from each index, it looks only at that index and the ones before it.
+"""
 
+with st.container(key="note-first-rows"):
+    """
+**Why the first eight rows have no pattern.** They come from the input
+positions. Training rewarded only the predictions starting at the separator,
+so it never shaped these rows.
+"""
+
+"""
 ## Weights and Scores
 
 Attention weights and scores are different numbers. The scores are the
