@@ -60,8 +60,8 @@ with st.container(key="lines-first"):
 - **(1)** Puts the separator, 10, after the eight digits. On pass 1, this
   is the whole sequence the model reads.
 - **(2)** Turns the list into a tensor, PyTorch's array type. The model reads
-  sequences in batches, so the extra brackets make a batch of one. The
-  <a href="/batches" target="_self">Batches</a> appendix explains why.
+  sequences in batches, so the extra brackets make a batch of one.
+  <a href="/batches" target="_self">Appendix 2: Batches</a> explains why.
 - **(3)** Runs the model once. It returns `logits`, a score for each of the
   11 tokens at each of the 9 positions.
 - **(4)** `[0, -1]` takes the only sequence in the batch and its last

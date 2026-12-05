@@ -1,4 +1,4 @@
-# How LLMs Differ
+# Appendix 1: How LLMs Differ
 
 Large language models are built from the same basic parts as the models in
 this book. This appendix puts our models next to a large LLM and lists where

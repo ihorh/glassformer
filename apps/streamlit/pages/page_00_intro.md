@@ -38,7 +38,7 @@ how the models in this book relate to them:
   ability to learn from examples in the prompt
   ([Olsson et al., 2022](https://arxiv.org/abs/2209.11895)).
 
-The appendix [How LLMs Differ](/how-llms-differ) compares our models with a
+[Appendix 1: How LLMs Differ](/how-llms-differ) compares our models with a
 large LLM in more detail.
 
 ### Before You Start

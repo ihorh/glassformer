@@ -12,7 +12,8 @@ APP_TITLE: Final[str] = "glassformer"
 PAGES_DIR: Final[Path] = Path(__file__).parent / "pages"
 
 # A Markdown link to one of the app's pages, such as
-# [How LLMs Differ](/how-llms-differ). Links to other sites never match.
+# [Appendix 1: How LLMs Differ](/how-llms-differ). Links to other sites never
+# match.
 APP_LINK: Final = re.compile(r"\[([^\]]+)\]\((/[a-z0-9-]+)\)")
 
 theme = st.context.theme.type or "dark"

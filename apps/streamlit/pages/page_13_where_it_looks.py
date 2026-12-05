@@ -274,9 +274,9 @@ st.markdown(
     """
 In a large language model, the two rarely line up like this. Working out what
 such a model computes, and why, is a research field of its own, called
-interpretability. The appendix
-<a href="/reading-a-model" target="_self">Reading a Model</a> gives a short
-tour of it.
+interpretability.
+<a href="/reading-a-model" target="_self">Appendix 3: Reading a Model</a> gives
+a short tour of it.
 """,
     unsafe_allow_html=True,  # for the link, which opens in the same tab.
 )

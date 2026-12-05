@@ -1,4 +1,4 @@
-# Batches
+# Appendix 2: Batches
 
 A batch is a group of sequences, stacked as the rows of a table. The model
 processes the rows together, for speed and convenience, but each one stays

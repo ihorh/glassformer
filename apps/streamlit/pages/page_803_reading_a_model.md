@@ -1,4 +1,4 @@
-# Reading a Model
+# Appendix 3: Reading a Model
 
 In our reversal model, the attention weights point at the digit that gets the
 highest score, because the task only copies digits and the model has a single
@@ -9,12 +9,12 @@ hard to read and what can be read in them.
 ## Attention Weights in an LLM
 
 A large model runs attention many times. Llama 3 405B, the large model that
-[How LLMs Differ](/how-llms-differ) compares with ours, has 126 layers, one
-after another, and each layer runs 128 attention heads side by side. Each head
-computes its own attention weights, so the model computes 126 × 128 = 16,128
-sets of weights for every token it reads. The heads' results add up, and each
-layer builds on the ones before it, so any one set shows only a small part of
-what the model does.
+[Appendix 1: How LLMs Differ](/how-llms-differ) compares with ours, has 126
+layers, one after another, and each layer runs 128 attention heads side by
+side. Each head computes its own attention weights, so the model computes
+126 × 128 = 16,128 sets of weights for every token it reads. The heads' results
+add up, and each layer builds on the ones before it, so any one set shows only a
+small part of what the model does.
 
 Even in smaller models, attention weights can mislead. A 2019 study,
 [Attention is not Explanation](https://arxiv.org/abs/1902.10186), looked at
